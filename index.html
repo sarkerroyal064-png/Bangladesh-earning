@@ -864,10 +864,13 @@
         </div>
 
         <div class="admin-card">
-          <h3 style="font-size:14px; margin-bottom:8px;">নতুন গিফট কোড তৈরি করুন</h3>
+          <h3 style="font-size:14px; margin-bottom:6px;">লাইভ গিফট কোড (শুধুমাত্র অ্যাডমিন বসালে চালু হবে)</h3>
+          <p style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">
+            কোড বসিয়ে রাখলে ইউজাররা ক্লেইম করতে পারবে। এখান থেকে "সরান" চাপলে কোডটি চিরতরে বাতিল হয়ে যাবে।
+          </p>
           <input type="text" id="adm-new-gift-code" class="admin-input" placeholder="কোড নাম (যেমন: VIP100)">
           <input type="number" id="adm-new-gift-amount" class="admin-input" placeholder="টাকার পরিমাণ">
-          <button onclick="adminAddGiftCode()" class="btn-block btn-green">গিফট কোড সেভ করুন</button>
+          <button onclick="adminAddGiftCode()" class="btn-block btn-green">গিফট কোড চালু করুন</button>
           <div id="adm-gift-list" style="margin-top:10px; font-size:12px; color:#cbd5e1;"></div>
         </div>
 
@@ -1361,7 +1364,7 @@
           <button type="button" class="btn-block btn-blue" onclick="redeemGiftCode()">
             <i class="fa-solid fa-circle-check"></i> Claim Gift Now
           </button>
-          <p style="font-size:11.5px; color:#64748b; margin-top:8px;">প্রতিদিন একটি কোড একবারই ব্যবহার করতে পারবেন।</p>
+          <p style="font-size:11.5px; color:#64748b; margin-top:8px;">অ্যাডমিন গিফট কোড চালু রাখলে ক্লেইম করতে পারবেন; সরিয়ে ফেললে আর হবে না।</p>
         </div>
 
         <div class="card">
@@ -1746,6 +1749,8 @@
       const mergedSys = {
         ...currentSys,
         ...cloudSys,
+        giftCodes: cloudSys.giftCodes && typeof cloudSys.giftCodes === 'object' ? cloudSys.giftCodes : {},
+        revokedGiftCodes: Array.isArray(cloudSys.revokedGiftCodes) ? cloudSys.revokedGiftCodes : (currentSys.revokedGiftCodes || []),
         admins: cloudSys.admins && cloudSys.admins.length ? cloudSys.admins : currentSys.admins,
         registeredUsers: Array.isArray(cloudSys.registeredUsers) ? cloudSys.registeredUsers : (currentSys.registeredUsers || []),
         customTasks: Array.isArray(cloudSys.customTasks) ? cloudSys.customTasks : (currentSys.customTasks || []),
@@ -1843,7 +1848,6 @@
       return `${y}-${m}-${d}`;
     }
 
-    // Capture incoming referral code from ?ref=CODE or #ref=CODE (avoids /CODE 404 on static hosts)
     function captureIncomingReferralCode() {
       const params = new URLSearchParams(window.location.search);
       const hashMatch = window.location.hash.match(/ref=([A-Za-z0-9_-]+)/i);
@@ -1908,7 +1912,8 @@
           const parsed = JSON.parse(raw);
           parsed.registeredUsers = Array.isArray(parsed.registeredUsers) ? parsed.registeredUsers : [];
           parsed.customTasks = Array.isArray(parsed.customTasks) ? parsed.customTasks : [];
-          parsed.giftCodes = parsed.giftCodes && typeof parsed.giftCodes === 'object' ? parsed.giftCodes : { 'BDEARN50': 50, 'WELCOME20': 20 };
+          parsed.giftCodes = parsed.giftCodes && typeof parsed.giftCodes === 'object' ? parsed.giftCodes : {};
+          parsed.revokedGiftCodes = Array.isArray(parsed.revokedGiftCodes) ? parsed.revokedGiftCodes : [];
           return parsed;
         } catch (e) {}
       }
@@ -1924,7 +1929,8 @@
           { name: 'Admin 2', email: '', password: '', isCEO: false, active: false },
           { name: 'Admin 3', email: '', password: '', isCEO: false, active: false }
         ],
-        giftCodes: { 'BDEARN50': 50, 'WELCOME20': 20 },
+        giftCodes: {},
+        revokedGiftCodes: [],
         customTasks: [],
         projects: {
           fb: { enabled: true, rate: 5.0, pass: 'Noman@06', notice: '', video: '', videoFile: '' },
@@ -2228,7 +2234,18 @@
       document.getElementById('adm-target-days').value = sys.targetConfig.days;
       document.getElementById('adm-target-goal').value = sys.targetConfig.goal;
       document.getElementById('adm-target-bonus').value = sys.targetConfig.bonus;
-      document.getElementById('adm-gift-list').innerHTML = 'সক্রিয় কোড: ' + Object.entries(sys.giftCodes).map(([k, v]) => `<b>${k}</b> (৳${v})`).join(', ');
+
+      const activeGiftEntries = Object.entries(sys.giftCodes || {});
+      document.getElementById('adm-gift-list').innerHTML = activeGiftEntries.length
+        ? '<div style="margin-bottom:6px; font-weight:700; color:#00e676;">বর্তমানে চালু থাকা গিফট কোড:</div>' +
+          activeGiftEntries.map(([k, v]) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; border:1px solid #334155; padding:7px 10px; border-radius:8px; margin-bottom:6px;">
+              <span><b>${k}</b> • ৳${v}</span>
+              <button onclick="adminRemoveGiftCode('${encodeURIComponent(k)}')" style="background:#e03131; color:#fff; border:none; padding:3px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">সরান</button>
+            </div>
+          `).join('')
+        : '<div style="color:#94a3b8;">বর্তমানে কোনো গিফট কোড চালু নেই। কোড বসিয়ে চালু করুন।</div>';
+
       document.getElementById('adm-telegram-link').value = sys.telegramLink;
       document.getElementById('adm-ref-base-link').value = sys.refBaseLink;
 
@@ -2608,11 +2625,27 @@
       const amt = parseFloat(document.getElementById('adm-new-gift-amount').value);
       if (!code || isNaN(amt) || amt <= 0) return alert('সঠিক কোড ও টাকার পরিমাণ দিন!');
       const sys = window.getSystemConfig();
+      sys.giftCodes = sys.giftCodes || {};
+      sys.revokedGiftCodes = Array.isArray(sys.revokedGiftCodes) ? sys.revokedGiftCodes.filter(c => c !== code) : [];
       sys.giftCodes[code] = amt;
       saveSystemConfig(sys);
       document.getElementById('adm-new-gift-code').value = '';
       document.getElementById('adm-new-gift-amount').value = '';
-      alert('নতুন গিফট কোড যুক্ত হয়েছে!');
+      alert(`গিফট কোড "${code}" (৳${amt}) চালু হয়েছে!`);
+    }
+
+    function adminRemoveGiftCode(encodedCode) {
+      const code = decodeURIComponent(encodedCode || '').trim().toUpperCase();
+      if (!code) return;
+      const sys = window.getSystemConfig();
+      sys.giftCodes = sys.giftCodes || {};
+      delete sys.giftCodes[code];
+      sys.revokedGiftCodes = Array.isArray(sys.revokedGiftCodes) ? sys.revokedGiftCodes : [];
+      if (!sys.revokedGiftCodes.includes(code)) {
+        sys.revokedGiftCodes.push(code);
+      }
+      saveSystemConfig(sys);
+      alert(`গিফট কোড "${code}" সরিয়ে ফেলা হয়েছে! এখন থেকে ইউজাররা এটি আর ক্লেইম করতে পারবে না।`);
     }
 
     function adminSaveLinks() {
@@ -2723,7 +2756,7 @@
       renderAdminPanel();
     }
 
-    // 4. Auth Logic (Register & Login with Same Email & Password + Referral Capture + Ban Check)
+    // 4. Auth Logic
     function switchAuthTab(tab) {
       document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
       document.getElementById('tab-login').classList.toggle('active', tab === 'login');
@@ -2839,7 +2872,7 @@
       toggleDrawer(false);
     }
 
-    // 5. Red-Blue Bulb Glowing Copy System + Checkmark + Circular Toast
+    // 5. Red-Blue Bulb Glowing Copy System
     function smartCopy(elementId, btnElement, rowId) {
       const targetEl = document.getElementById(elementId);
       if (!targetEl) return;
@@ -2947,7 +2980,7 @@
       }
     }, 1000);
 
-    // 8. Task Submission (Syncs to User + Admin All Tasks RTDB)
+    // 8. Task Submission
     function submitTask(e, type, detailInputId) {
       e.preventDefault();
       if (window.checkAndEnforceBanStatus && window.checkAndEnforceBanStatus()) {
@@ -3032,7 +3065,7 @@
       document.getElementById(panelId).classList.toggle('open');
     }
 
-    // 9. Gift Code & Target Bonus
+    // 9. Gift Code (Only active while admin keeps it; permanently invalid once removed) & Target Bonus
     function redeemGiftCode() {
       if (window.checkAndEnforceBanStatus && window.checkAndEnforceBanStatus()) {
         return alert('⛔ আপনার আইডিটি ব্যান করা হয়েছে!');
@@ -3040,30 +3073,37 @@
       const code = document.getElementById('gift-code-input').value.trim().toUpperCase();
       const user = window.getAppData();
       const sys = window.getSystemConfig();
-      const today = new Date().toISOString().split('T')[0];
 
       if (!user) return alert('আগে লগইন করুন!');
       if (!code) return alert('অনুগ্রহ করে গিফট কোড লিখুন।');
-      if (user.lastGiftDate === today) {
-        return alert('আপনি আজকে ইতিমধ্যে একটি গিফট কোড ব্যবহার করেছেন! আগামীকাল আবার চেষ্টা করুন।');
+
+      const revokedList = Array.isArray(sys.revokedGiftCodes) ? sys.revokedGiftCodes : [];
+      if (revokedList.includes(code)) {
+        return alert('⛔ এই গিফট কোডটি অ্যাডমিন সরিয়ে ফেলেছেন! এটি আর কখনো ব্যবহার করা যাবে না।');
       }
 
-      const matchedEntry = Object.entries(sys.giftCodes || {}).find(([k]) => String(k).trim().toUpperCase() === code);
-      if (matchedEntry) {
-        const [matchedCode, rawBonus] = matchedEntry;
-        const bonus = Number(rawBonus) || 0;
-        user.balance = Number(user.balance || 0) + bonus;
-        user.lastGiftDate = today;
-        user.giftHistory = user.giftHistory || [];
-        user.incomeHistory = user.incomeHistory || [];
-        user.giftHistory.unshift({ code: matchedCode, amount: bonus, status: 'Approved' });
-        user.incomeHistory.unshift({ title: `Gift Code (${matchedCode})`, amount: bonus, date: new Date().toLocaleDateString('bn-BD') });
-        saveAppData(user, true);
-        document.getElementById('gift-code-input').value = '';
-        alert(`অভিনন্দন! আপনি ৳${bonus} গিফট বোনাস পেয়েছেন।`);
-      } else {
-        alert('ভুল গিফট কোড!');
+      const activeCodes = sys.giftCodes || {};
+      const matchedEntry = Object.entries(activeCodes).find(([k]) => String(k).trim().toUpperCase() === code);
+      if (!matchedEntry) {
+        return alert('⛔ এই গিফট কোডটি বর্তমানে অ্যাডমিন প্যানেলে চালু নেই বা সরিয়ে ফেলা হয়েছে!');
       }
+
+      const [matchedCode, rawBonus] = matchedEntry;
+      user.claimedGiftCodes = Array.isArray(user.claimedGiftCodes) ? user.claimedGiftCodes : [];
+      if (user.claimedGiftCodes.includes(matchedCode)) {
+        return alert('আপনি এই গিফট কোডটি ইতিমধ্যে একবার ক্লেইম করেছেন!');
+      }
+
+      const bonus = Number(rawBonus) || 0;
+      user.balance = Number(user.balance || 0) + bonus;
+      user.claimedGiftCodes.push(matchedCode);
+      user.giftHistory = user.giftHistory || [];
+      user.incomeHistory = user.incomeHistory || [];
+      user.giftHistory.unshift({ code: matchedCode, amount: bonus, status: 'Approved' });
+      user.incomeHistory.unshift({ title: `Gift Code (${matchedCode})`, amount: bonus, date: new Date().toLocaleDateString('bn-BD') });
+      saveAppData(user, true);
+      document.getElementById('gift-code-input').value = '';
+      alert(`অভিনন্দন! আপনি ৳${bonus} গিফট বোনাস পেয়েছেন।`);
     }
 
     function claimTargetBonus() {
@@ -3118,7 +3158,7 @@
       }
     }
 
-    // 11. Wallet & Withdraw (Fixed Confirm + Cloud Sync)
+    // 11. Wallet & Withdraw
     function selectAmount(amt, el) {
       selectedWithdrawAmount = Number(amt);
       document.querySelectorAll('.amount-card').forEach(c => c.classList.remove('selected'));
