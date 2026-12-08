@@ -266,6 +266,10 @@
       cursor: pointer;
       transition: 0.2s;
     }
+    .btn-block:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
     .btn-green { background: var(--primary); color: #fff; }
     .btn-green:hover { background: var(--primary-dark); }
     .btn-blue { background: #3b5bdb; color: #fff; }
@@ -1333,7 +1337,7 @@
           </p>
 
           <div class="copy-row" id="row-ref-link" style="margin-bottom:12px; background:#f1f5f9;">
-            <span class="copy-text" id="user-ref-link" style="font-size:12.5px;">https://bangladeshearning.com/ref?id=USER</span>
+            <span class="copy-text" id="user-ref-link" style="font-size:12.5px;"></span>
           </div>
 
           <button type="button" class="smart-copy-btn btn-block" style="background:#3b5bdb; padding:12px; font-size:14px;" onclick="smartCopy('user-ref-link', this, 'row-ref-link')">
@@ -1373,7 +1377,7 @@
         </div>
       </section>
 
-      <!-- 9. MATH TASK PAGE -->
+      <!-- 9. MATH TASK PAGE (Unlocked -> Daily 1 Math Limit) -->
       <section id="page-math-task" class="page-section">
         <div class="card">
           <div id="notice-math-view" class="task-notice-box"></div>
@@ -1384,7 +1388,7 @@
             <div style="font-size:52px; color:#fcc419; margin-bottom:12px;"><i class="fa-solid fa-lock"></i></div>
             <h3 style="font-size:20px; font-weight:700; margin-bottom:8px;">ম্যাথ টাস্ক লকড!</h3>
             <p style="font-size:13.5px; color:#475569; margin-bottom:14px;">
-              এই টাস্কে প্রবেশ করতে আপনার অন্তত <b>১০টি Approved Gmail Sell</b> থাকতে হবে। আনলক হওয়ার <b>৩০ দিন পর</b> এটি পুনরায় লক হয়ে যাবে।
+              এই টাস্কে প্রবেশ করতে আপনার অন্তত <b>১০টি Approved Gmail Sell</b> থাকতে হবে। আনলক হওয়ার পর প্রতিদিন মাত্র <b>১টি অংক</b> করতে পারবেন এবং ৩০ দিন পর পুনরায় লক হয়ে যাবে।
             </p>
             <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px; font-size:13.5px; font-weight:600; margin-bottom:14px;">
               আপনার অব্যবহৃত Approved Gmail: <span id="approved-gmail-count">0</span>টি
@@ -1393,16 +1397,17 @@
           </div>
 
           <div id="math-play-view" style="display:none; text-align:center;">
-            <div style="display:flex; justify-content:space-between; font-size:12px; color:#0ca678; font-weight:600; margin-bottom:12px;">
-              <span>✅ আনলকড</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#0ca678; font-weight:700; margin-bottom:12px;">
+              <span id="math-daily-quota-badge">✅ আনলকড • আজকের বাকি ১টি</span>
               <span>Rate: ৳<span id="user-rate-math">1.00</span></span>
             </div>
-            <h3 style="font-size:18px; font-weight:700; margin-bottom:12px;">সঠিক উত্তর দিয়ে আয় করুন</h3>
+            <h3 style="font-size:18px; font-weight:700; margin-bottom:12px;">সঠিক উত্তর দিয়ে আয় করুন (প্রতিদিন ১টি)</h3>
             <div id="math-question" style="font-size:26px; font-weight:700; background:#f1f5f9; padding:16px; border-radius:14px; margin-bottom:14px;">
               12 + 15 = ?
             </div>
             <input type="number" id="math-answer" class="form-control" placeholder="উত্তর লিখুন" style="text-align:center; font-size:16px; margin-bottom:12px;">
-            <button class="btn-block btn-green" onclick="checkMathAnswer()">উত্তর সাবমিট করুন</button>
+            <button class="btn-block btn-green" id="submit-math-btn" onclick="checkMathAnswer()">উত্তর সাবমিট করুন</button>
+            <div id="math-daily-msg" style="margin-top:10px; font-size:12.5px; font-weight:600; color:#475569;"></div>
           </div>
 
           <div class="task-history-section">
@@ -1830,6 +1835,42 @@
     window.setCloudTasks = (arr) => { cloudTasksCache = Array.isArray(arr) ? arr : []; };
     window.setCloudWithdraws = (arr) => { cloudWithdrawsCache = Array.isArray(arr) ? arr : []; };
 
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // Capture incoming referral code from ?ref=CODE or #ref=CODE (avoids /CODE 404 on static hosts)
+    function captureIncomingReferralCode() {
+      const params = new URLSearchParams(window.location.search);
+      const hashMatch = window.location.hash.match(/ref=([A-Za-z0-9_-]+)/i);
+      const code = (params.get('ref') || (hashMatch ? hashMatch[1] : '') || '').trim().toUpperCase();
+      if (code) {
+        localStorage.setItem('bd_earning_incoming_ref', code);
+        const regRefInput = document.getElementById('reg-ref');
+        if (regRefInput && !regRefInput.value) {
+          regRefInput.value = code;
+        }
+      } else {
+        const savedRef = localStorage.getItem('bd_earning_incoming_ref');
+        const regRefInput = document.getElementById('reg-ref');
+        if (savedRef && regRefInput && !regRefInput.value) {
+          regRefInput.value = savedRef;
+        }
+      }
+      return localStorage.getItem('bd_earning_incoming_ref') || '';
+    }
+
+    function formatReferralLink(baseLink, refCode) {
+      const cleanBase = String(baseLink || window.location.origin + window.location.pathname).trim();
+      const withoutHash = cleanBase.split('#')[0];
+      const separator = withoutHash.includes('?') ? '&' : '?';
+      return `${withoutHash}${separator}ref=${encodeURIComponent(refCode)}#ref=${encodeURIComponent(refCode)}`;
+    }
+
     function ensureUserStructure(u) {
       if (!u || typeof u !== 'object') return null;
       u.email = String(u.email || '').toLowerCase().trim();
@@ -1839,6 +1880,7 @@
       u.verifiedRefer20Days = Number(u.verifiedRefer20Days || 0);
       u.refIncome = Number(u.refIncome || 0);
       u.approvedGmails = Number(u.approvedGmails || 0);
+      u.lastMathSolvedDate = String(u.lastMathSolvedDate || '');
       u.giftHistory = Array.isArray(u.giftHistory) ? u.giftHistory : [];
       u.withdrawHistory = Array.isArray(u.withdrawHistory) ? u.withdrawHistory : [];
       u.incomeHistory = Array.isArray(u.incomeHistory) ? u.incomeHistory : [];
@@ -1874,7 +1916,7 @@
         adminFund: 10000000.00,
         runningNotice: 'লাইভ ক্লাসে গিফট কোড বোনাস দেওয়া হয় • প্রতিদিন নিয়মিত কাজ করে ইনকাম করুন • উইথড্র ১০০ থেকে ১০০০ টাকা (চার্জ ১০ টাকা)।',
         telegramLink: 'https://t.me/BangladeshEarningOfficial',
-        refBaseLink: 'https://bangladeshearning.com/register?ref=',
+        refBaseLink: window.location.origin + window.location.pathname,
         targetConfig: { days: 20, goal: 20, bonus: 200 },
         registeredUsers: [],
         admins: [
@@ -2040,13 +2082,11 @@
       document.getElementById('active-admin-badge').innerText = `${me.name} ${me.isCEO ? '👑' : ''}`;
       document.getElementById('adm-fund-display').innerText = Number(sys.adminFund).toFixed(2);
 
-      // Admin-only total registered users counter
       const regCountEl = document.getElementById('admin-total-registered-count');
       if (regCountEl) {
         regCountEl.innerText = String((sys.registeredUsers || []).length);
       }
 
-      // Tab 1: Each Task in Its Own List
       const filesBox = document.getElementById('admin-task-files-container');
       const taskCategories = ['Facebook Sell', 'Gmail Sell', 'Insta Sell', ...(sys.customTasks || []).map(c => c.name)];
       const localTasks = (user && user.taskHistory) ? user.taskHistory : [];
@@ -2086,7 +2126,6 @@
         `;
       }).join('');
 
-      // Tab 2: 72-Hour Archive Folder
       const archBox = document.getElementById('admin-archive-72-list');
       const archList = (user && user.archive72Tasks) ? user.archive72Tasks : [];
       if (!archList.length) {
@@ -2100,7 +2139,6 @@
         `).join('');
       }
 
-      // Tab 3: Withdraw Pending & Approved Folder (Cloud + Local Merged)
       const wPendingBox = document.getElementById('admin-withdraws-pending-list');
       const wApprovedBox = document.getElementById('admin-withdraws-approved-list');
       const localW = (user && user.withdrawHistory) ? user.withdrawHistory.map(w => ({ ...w, userEmail: w.userEmail || user.email, userName: w.userName || user.name })) : [];
@@ -2137,7 +2175,6 @@
         </div>
       `).join('') : '<div style="font-size:12px; color:#64748b;">অ্যাপ্রুভড উইথড্র ফোল্ডার খালি।</div>';
 
-      // Tab 4: Registered ID Folder & Ban Folder
       const regFolder = document.getElementById('admin-reg-users-folder');
       const banFolder = document.getElementById('admin-banned-users-folder');
       const activeUsers = sys.registeredUsers.map((u, idx) => ({ ...u, origIdx: idx })).filter(u => !u.banned);
@@ -2157,7 +2194,6 @@
         </div>
       `).join('') : '<div style="font-size:12px; color:#64748b;">ব্যান ফোল্ডার খালি।</div>';
 
-      // Tab 5: Project Controls
       document.getElementById('adm-on-fb').checked = sys.projects.fb.enabled;
       document.getElementById('adm-rate-fb').value = sys.projects.fb.rate;
       document.getElementById('adm-pass-fb').value = sys.projects.fb.pass;
@@ -2181,7 +2217,6 @@
       document.getElementById('adm-notice-math').value = sys.projects.math.notice;
       document.getElementById('adm-video-url-math').value = sys.projects.math.video;
 
-      // Tab 6: Custom Tasks
       document.getElementById('adm-custom-tasks-list').innerHTML = (sys.customTasks || []).map((ct, idx) => `
         <div style="background:#0f172a; padding:9px; border-radius:9px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
           <div><b>${ct.name}</b> (৳${ct.rate}) • ${ct.enabled ? 'চালু' : 'বন্ধ'}</div>
@@ -2189,7 +2224,6 @@
         </div>
       `).join('');
 
-      // Tab 7: Running Notice, Target, Gift Codes & Links
       document.getElementById('adm-running-notice-input').value = sys.runningNotice || '';
       document.getElementById('adm-target-days').value = sys.targetConfig.days;
       document.getElementById('adm-target-goal').value = sys.targetConfig.goal;
@@ -2198,7 +2232,6 @@
       document.getElementById('adm-telegram-link').value = sys.telegramLink;
       document.getElementById('adm-ref-base-link').value = sys.refBaseLink;
 
-      // Tab 8: CEO Create Admin Form + 3 Admins Own Gmail Save + CEO Secret Privacy
       const createAdmBox = document.getElementById('ceo-create-admin-box');
       if (me.isCEO) {
         createAdmBox.innerHTML = `
@@ -2270,7 +2303,6 @@
         }
       }).join('');
 
-      // Tab 9: Messenger Style Chat with User Selector
       const chatUserSel = document.getElementById('admin-chat-user-select');
       const chatCandidates = [...sys.registeredUsers];
       if (user && !chatCandidates.some(u => String(u.email || '').toLowerCase() === String(user.email || '').toLowerCase())) {
@@ -2691,7 +2723,7 @@
       renderAdminPanel();
     }
 
-    // 4. Auth Logic (Register & Login with Same Email & Password + Ban Check)
+    // 4. Auth Logic (Register & Login with Same Email & Password + Referral Capture + Ban Check)
     function switchAuthTab(tab) {
       document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
       document.getElementById('tab-login').classList.toggle('active', tab === 'login');
@@ -2704,6 +2736,7 @@
       const name = document.getElementById('reg-name').value.trim();
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
       const password = document.getElementById('reg-pass').value;
+      const usedRefCode = (document.getElementById('reg-ref').value || localStorage.getItem('bd_earning_incoming_ref') || '').trim().toUpperCase();
       const refCode = 'BDE' + Math.floor(1000 + Math.random() * 9000);
 
       const sys = window.getSystemConfig();
@@ -2714,9 +2747,10 @@
         }
         sys.registeredUsers[existingIdx].name = name;
         sys.registeredUsers[existingIdx].password = password;
+        if (usedRefCode) sys.registeredUsers[existingIdx].referredBy = usedRefCode;
       } else {
         sys.registeredUsers.push({
-          name, email, password, balance: 0.00, totalRefer: 0, banned: false
+          name, email, password, balance: 0.00, totalRefer: 0, referredBy: usedRefCode, banned: false
         });
       }
       localStorage.setItem('bd_earning_sys_v5', JSON.stringify(sys));
@@ -2726,6 +2760,7 @@
         name,
         email,
         password,
+        referredBy: usedRefCode,
         avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
         balance: 0.00,
         refCode,
@@ -2734,6 +2769,7 @@
         refIncome: 0.00,
         targetStartTime: Date.now(),
         approvedGmails: 0,
+        lastMathSolvedDate: '',
         mathUnlockedAt: null,
         lastGiftDate: '',
         giftHistory: [],
@@ -2770,6 +2806,7 @@
           name: regUser.name,
           email: regUser.email,
           password: regUser.password,
+          referredBy: regUser.referredBy || '',
           avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(regUser.name)}`,
           balance: regUser.balance || 0.00,
           refCode: 'BDE' + Math.floor(1000 + Math.random() * 9000),
@@ -2778,6 +2815,7 @@
           refIncome: 0.00,
           targetStartTime: Date.now(),
           approvedGmails: 0,
+          lastMathSolvedDate: '',
           mathUnlockedAt: null,
           lastGiftDate: '',
           giftHistory: [],
@@ -3043,7 +3081,7 @@
       }
     }
 
-    // 10. Math Task
+    // 10. Math Task (Daily 1 Math Limit After Unlock)
     function generateMath() {
       const a = Math.floor(Math.random() * 25) + 5;
       const b = Math.floor(Math.random() * 20) + 3;
@@ -3053,20 +3091,28 @@
 
     function checkMathAnswer() {
       const sys = window.getSystemConfig();
+      const user = window.getAppData();
+      if (!user) return alert('আগে লগইন করুন!');
       if (!sys.projects.math.enabled) return alert('ম্যাথ টাস্ক বর্তমানে বন্ধ আছে!');
-      const ans = parseInt(document.getElementById('math-answer').value);
+
+      const todayKey = getTodayKey();
+      if (user.lastMathSolvedDate === todayKey) {
+        return alert('⛔ আনলক করার পর প্রতিদিন মাত্র ১টি অংক করতে পারবেন! আজকের অংক সম্পন্ন হয়েছে, আগামীকাল আবার চেষ্টা করুন।');
+      }
+
+      const ans = parseInt(document.getElementById('math-answer').value, 10);
       const qText = document.getElementById('math-question').innerText;
       const rate = Number(sys.projects.math.rate) || 1.0;
 
       if (ans === currentMathAnswer) {
-        const user = window.getAppData();
-        user.balance += rate;
+        user.lastMathSolvedDate = todayKey;
+        user.balance = Number(user.balance || 0) + rate;
         user.mathHistory.unshift({ question: qText, answer: ans, rate, date: new Date().toLocaleDateString('bn-BD'), status: 'Approved' });
-        user.incomeHistory.unshift({ title: 'Math Task Bonus', amount: rate, date: new Date().toLocaleDateString('bn-BD') });
+        user.incomeHistory.unshift({ title: 'Math Task Bonus (Daily 1/1)', amount: rate, date: new Date().toLocaleDateString('bn-BD') });
         saveAppData(user, true);
         document.getElementById('math-answer').value = '';
         generateMath();
-        alert(`সঠিক উত্তর! আপনার ওয়ালেটে ৳${rate.toFixed(2)} যুক্ত হয়েছে।`);
+        alert(`সঠিক উত্তর! আজকের ১টি অংক সম্পন্ন হয়েছে এবং ওয়ালেটে ৳${rate.toFixed(2)} যুক্ত হয়েছে।`);
       } else {
         alert('ভুল উত্তর! আবার চেষ্টা করুন।');
       }
@@ -3371,7 +3417,7 @@
 
       document.getElementById('ref-total-count').innerText = user.totalRefer;
       document.getElementById('ref-income-total').innerText = Number(user.refIncome || 0).toFixed(2);
-      document.getElementById('user-ref-link').innerText = `${sys.refBaseLink}${user.refCode}`;
+      document.getElementById('user-ref-link').innerText = formatReferralLink(sys.refBaseLink, user.refCode);
       document.getElementById('team-total-size').innerText = user.totalRefer;
       document.getElementById('lvl1-count').innerText = user.totalRefer;
 
@@ -3386,7 +3432,6 @@
       document.getElementById('target-percent').innerText = `Progress: ${pct}%`;
       document.getElementById('target-count-text').innerText = `${user.verifiedRefer20Days} / ${tGoal}`;
 
-      // User sees only their own referral standing (no site-wide user count)
       document.getElementById('leaderboard-top-card').innerHTML = `
         <img src="${user.avatar}" style="width:76px; height:76px; border-radius:50%; border:3px solid #fcc419; object-fit:cover; margin-bottom:8px;">
         <h3 style="font-size:19px; font-weight:700; color:#1c7ed6;">${user.name}</h3>
@@ -3414,14 +3459,34 @@
 
       document.getElementById('approved-gmail-count').innerText = user.approvedGmails || 0;
       const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
-      if (sys.projects.math.enabled && (user.approvedGmails || 0) >= 10) {
+      const isMathUnlocked = sys.projects.math.enabled && (user.approvedGmails || 0) >= 10 && (!user.mathUnlockedAt || (Date.now() - user.mathUnlockedAt < thirtyDaysMs));
+
+      if (isMathUnlocked) {
         if (!user.mathUnlockedAt) user.mathUnlockedAt = Date.now();
-        if (Date.now() - user.mathUnlockedAt < thirtyDaysMs) {
-          document.getElementById('math-lock-view').style.display = 'none';
-          document.getElementById('math-play-view').style.display = 'block';
+        document.getElementById('math-lock-view').style.display = 'none';
+        document.getElementById('math-play-view').style.display = 'block';
+
+        const todayKey = getTodayKey();
+        const doneToday = user.lastMathSolvedDate === todayKey;
+        const badgeEl = document.getElementById('math-daily-quota-badge');
+        const submitBtn = document.getElementById('submit-math-btn');
+        const ansInput = document.getElementById('math-answer');
+        const dailyMsgEl = document.getElementById('math-daily-msg');
+
+        if (doneToday) {
+          badgeEl.innerText = '✅ আনলকড • আজকের ১/১ সম্পন্ন';
+          badgeEl.style.color = '#15803d';
+          submitBtn.disabled = true;
+          ansInput.disabled = true;
+          dailyMsgEl.style.color = '#15803d';
+          dailyMsgEl.innerText = 'আজকের ১টি অংক সম্পন্ন হয়েছে। আগামীকাল নতুন ১টি অংক করতে পারবেন।';
         } else {
-          document.getElementById('math-lock-view').style.display = 'block';
-          document.getElementById('math-play-view').style.display = 'none';
+          badgeEl.innerText = '✅ আনলকড • আজকের বাকি ১টি';
+          badgeEl.style.color = '#0ca678';
+          submitBtn.disabled = false;
+          ansInput.disabled = false;
+          dailyMsgEl.style.color = '#475569';
+          dailyMsgEl.innerText = 'আজকের নির্ধারিত ১টি অংক সমাধান করুন।';
         }
       } else {
         document.getElementById('math-lock-view').style.display = 'block';
@@ -3448,6 +3513,7 @@
     };
 
     function initApp() {
+      captureIncomingReferralCode();
       window.getSystemConfig();
       if (window.checkAndEnforceBanStatus && window.checkAndEnforceBanStatus()) {
         return;
