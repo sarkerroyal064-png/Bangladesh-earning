@@ -65,29 +65,59 @@
     }
     #offline-overlay.active { display: flex; }
 
-    /* Welcome Popup Modal (Shown Every 5 Minutes) */
+    /* Rotating Conic Border Angle */
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes rotateRedLight {
+      to { --angle: 360deg; }
+    }
+
+    @keyframes popupSpinBorder {
+      to { --angle: 360deg; }
+    }
+
+    /* Welcome Popup Modal (Shown Every 5 Minutes with Continuous Rotating Lighting) */
     #welcome-popup-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.72);
       z-index: 2200;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
     #welcome-popup-modal.active { display: flex; }
+
+    .welcome-spin-ring {
+      position: relative;
+      width: 100%;
+      max-width: 366px;
+      border-radius: 28px;
+      padding: 3.5px;
+      background: conic-gradient(
+        from var(--angle),
+        #ff1e42 0deg,
+        #3b82f6 95deg,
+        #00e676 190deg,
+        #f59e0b 280deg,
+        #ff1e42 360deg
+      );
+      animation: popupSpinBorder 2.4s linear infinite;
+      box-shadow: 0 0 26px rgba(59, 130, 246, 0.45), 0 0 24px rgba(255, 30, 66, 0.35);
+    }
+
     .welcome-card-box {
       position: relative;
       width: 100%;
-      max-width: 360px;
       background: #ffffff;
-      border-radius: 26px;
+      border-radius: 24.5px;
       padding: 28px 22px 26px;
       text-align: center;
-      box-shadow: 0 22px 55px rgba(15, 23, 42, 0.35);
-      border: 2px solid transparent;
-      background-clip: padding-box;
       animation: popupPopIn 0.25s ease;
     }
     @keyframes popupPopIn {
@@ -254,16 +284,6 @@
     }
     .row-lit {
       animation: rowBulbFlash 0.75s infinite alternate !important;
-    }
-
-    @property --angle {
-      syntax: '<angle>';
-      initial-value: 0deg;
-      inherits: false;
-    }
-
-    @keyframes rotateRedLight {
-      to { --angle: 360deg; }
     }
 
     .projects-glow-wrapper {
@@ -436,6 +456,10 @@
       user-select: none;
       padding: 4px 8px;
       border-radius: 8px;
+      transition: opacity 0.2s;
+    }
+    .brand-title.entry-locked {
+      opacity: 0.55;
     }
     .user-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .user-info { display: flex; align-items: center; gap: 10px; }
@@ -627,20 +651,41 @@
       margin-bottom: 12px;
       font-weight: 500;
     }
-    .task-video-box {
+
+    /* Feature 3: Project Video Banner Card */
+    .project-video-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border: 1.5px solid #38bdf8;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+      transition: transform 0.15s ease;
+    }
+    .project-video-banner:active {
+      transform: scale(0.98);
+    }
+    .project-video-player-box {
       display: none;
       background: #0f172a;
       color: #f8fafc;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 12px;
+      border-radius: 14px;
       margin-bottom: 12px;
+      border: 1px solid #334155;
       font-size: 12.5px;
     }
-    .task-video-box video {
+    .project-video-player-box video {
       width: 100%;
-      max-height: 190px;
-      border-radius: 8px;
-      margin-top: 6px;
+      max-height: 210px;
+      border-radius: 10px;
+      margin-top: 8px;
       background: #000;
     }
     .task-video-link {
@@ -650,9 +695,10 @@
       color: #38bdf8;
       font-weight: 700;
       text-decoration: none;
-      margin-top: 6px;
+      margin-top: 8px;
       word-break: break-all;
     }
+
     .task-closed-banner {
       display: none;
       background: #fef2f2;
@@ -676,11 +722,92 @@
     .amount-val { font-size: 18px; font-weight: 700; color: #0f172a; }
     .amount-charge { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .chat-box { height: 260px; overflow-y: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
+    /* Feature 8: Separate Withdrawal History Top View */
+    .withdraw-approved-top-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #334155;
+    }
+    .withdraw-count-pill {
+      background: #00b87c;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      min-width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+    }
+
+    /* Feature 17: Full-screen Support Chat */
+    .chat-box {
+      height: 360px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-box.fullscreen-chat {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      border-radius: 0;
+      z-index: 2600;
+      margin-bottom: 0;
+      padding: 14px 14px 82px;
+      background: #f8fafc;
+    }
+    .fullscreen-chat-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: #00b87c;
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .chat-box.fullscreen-chat .fullscreen-chat-bar {
+      display: flex;
+    }
+    .fullscreen-chat-composer {
+      display: none;
+    }
+    .chat-box.fullscreen-chat .fullscreen-chat-composer {
+      display: flex;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      padding: 10px 12px;
+      gap: 8px;
+      z-index: 2605;
+    }
+
+    .msg { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 13px; line-height: 1.4; word-break: break-word; }
     .msg-user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
     .msg-admin { align-self: flex-start; background: #e2e8f0; color: #0f172a; border-bottom-left-radius: 4px; }
-    .msg video { width: 100%; max-height: 150px; border-radius: 8px; margin-top: 6px; }
+    .msg img { max-width: 100%; max-height: 180px; border-radius: 10px; margin-top: 6px; display: block; }
+    .msg audio { width: 100%; max-width: 240px; margin-top: 6px; height: 34px; }
 
     .support-header-row {
       display: flex;
@@ -707,6 +834,44 @@
     .support-tg-pill:hover {
       background: #1971c2;
       color: #ffffff;
+    }
+
+    /* Feature 9: Training Tutorials Card */
+    .tutorial-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .tutorial-trigger-btn {
+      width: 100%;
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+    .tutorial-player-area {
+      display: none;
+      margin-top: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px;
+      border-radius: 12px;
+    }
+    .tutorial-player-area video {
+      width: 100%;
+      max-height: 210px;
+      border-radius: 8px;
+      background: #000;
     }
 
     .history-item { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-radius: 12px; background: #f8fafc; border: 1px solid #edf2f7; margin-bottom: 8px; font-size: 12.5px; }
@@ -793,9 +958,11 @@
 
     .messenger-shell { background: #0f172a; border: 1px solid #334155; border-radius: 14px; overflow: hidden; }
     .messenger-top { background: #162033; padding: 10px 12px; border-bottom: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .messenger-body { height: 220px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #0b1220; }
+    .messenger-body { height: 240px; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #0b1220; }
     .m-bubble-in { align-self: flex-start; max-width: 82%; background: #1e293b; color: #f8fafc; padding: 8px 12px; border-radius: 14px 14px 14px 4px; font-size: 12.5px; }
     .m-bubble-out { align-self: flex-end; max-width: 82%; background: #0084ff; color: #ffffff; padding: 8px 12px; border-radius: 14px 14px 4px 14px; font-size: 12.5px; }
+    .m-bubble-in img, .m-bubble-out img { max-width: 100%; max-height: 160px; border-radius: 8px; margin-top: 5px; display: block; }
+    .m-bubble-in audio, .m-bubble-out audio { width: 100%; max-width: 220px; margin-top: 5px; height: 32px; }
   </style>
 </head>
 <body>
@@ -809,21 +976,23 @@
     </p>
   </div>
 
-  <!-- 5-Minute Periodic Welcome Popup Modal (Only Join Telegram, No Transaction / Admin 1-2) -->
+  <!-- Feature 1 & 2: 5-Minute Periodic Welcome Popup Modal with Continuous Rotating Lighting -->
   <div id="welcome-popup-modal">
-    <div class="welcome-card-box">
-      <button class="welcome-close-btn" onclick="closeWelcomePopup()" aria-label="Close">✕</button>
-      <div class="welcome-info-icon">
-        <i class="fa-solid fa-info"></i>
+    <div class="welcome-spin-ring">
+      <div class="welcome-card-box">
+        <button class="welcome-close-btn" onclick="closeWelcomePopup()" aria-label="Close">✕</button>
+        <div class="welcome-info-icon">
+          <i class="fa-solid fa-info"></i>
+        </div>
+        <h2 style="font-size:24px; font-weight:700; color:#0f172a; margin-bottom:10px;">Welcome!</h2>
+        <p style="font-size:14px; color:#334155; line-height:1.6; margin-bottom:16px;">
+          প্রতিদিন গিফট কোড দেওয়া হয় আমাদের টেলিগ্রাম চ্যানেলে। গিফট কোড বোনাস নিতে জয়েন করুন
+        </p>
+        <a id="welcome-popup-tg-link" href="https://t.me/BangladeshEarningOfficial" target="_blank" class="join-tg-btn" onclick="closeWelcomePopup()">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Join Telegram</span>
+        </a>
       </div>
-      <h2 style="font-size:24px; font-weight:700; color:#0f172a; margin-bottom:10px;">Welcome!</h2>
-      <p style="font-size:14px; color:#334155; line-height:1.6; margin-bottom:16px;">
-        প্রতিদিন গিফট কোড দেওয়া হয় আমাদের টেলিগ্রাম চ্যানেলে। গিফট কোড বোনাস নিতে জয়েন করুন
-      </p>
-      <a id="welcome-popup-tg-link" href="https://t.me/BangladeshEarningOfficial" target="_blank" class="join-tg-btn" onclick="closeWelcomePopup()">
-        <i class="fa-solid fa-paper-plane"></i>
-        <span>Join Telegram</span>
-      </a>
     </div>
   </div>
 
@@ -863,14 +1032,19 @@
   <!-- Full Secret Admin Panel -->
   <div id="secret-admin-panel">
     <div style="max-width:520px; margin:0 auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
         <div>
-          <div style="font-size:11px; color:#00e676; font-weight:700;">SECRET ADMIN PANEL</div>
+          <div style="font-size:11px; color:#00e676; font-weight:700;">SECRET ADMIN PANEL • SESSION LOCKED</div>
           <h2 id="active-admin-badge" style="font-size:18px; font-weight:700;">CEO 👑</h2>
         </div>
-        <button onclick="exitAdminPanel()" style="background:#ef4444; color:#fff; border:none; padding:8px 14px; border-radius:10px; font-weight:700; cursor:pointer;">
-          <i class="fa-solid fa-right-from-bracket"></i> বের হন
-        </button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button onclick="adminToggleEntryGate()" id="admin-entry-toggle-btn" style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; padding:8px 11px; border-radius:10px; font-size:11.5px; font-weight:700; cursor:pointer;">
+            প্রবেশ পথ: চালু
+          </button>
+          <button onclick="exitAdminPanel()" style="background:#ef4444; color:#fff; border:none; padding:8px 14px; border-radius:10px; font-weight:700; cursor:pointer;">
+            <i class="fa-solid fa-right-from-bracket"></i> বের হন
+          </button>
+        </div>
       </div>
 
       <!-- Admin Fund Box -->
@@ -888,12 +1062,12 @@
         <button class="admin-tab-btn active" onclick="switchAdminTab('tasks', this)">কাজের লিস্ট</button>
         <button class="admin-tab-btn" onclick="switchAdminTab('decidedFolder', this)">Approved/Rejected ফোল্ডার</button>
         <button class="admin-tab-btn" onclick="switchAdminTab('withdraws', this)">উইথড্র</button>
-        <button class="admin-tab-btn" onclick="switchAdminTab('users', this)">রেজিস্টার ও ব্যান</button>
-        <button class="admin-tab-btn" onclick="switchAdminTab('projects', this)">কাজ চালু/বন্ধ ও রেট</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('users', this)">ইউজার, ব্যালেন্স ও বোনাস</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('projects', this)">কাজ চালু/বন্ধ, রেট ও ভিডিও</button>
         <button class="admin-tab-btn" onclick="switchAdminTab('customtask', this)">নতুন কাজ তৈরি</button>
-        <button class="admin-tab-btn" onclick="switchAdminTab('gift', this)">গিফট ও টার্গেট</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('gift', this)">গিফট, রেফার ও টার্গেট</button>
         <button class="admin-tab-btn" onclick="switchAdminTab('roles', this)">অ্যাডমিন তৈরি ও জিমেইল</button>
-        <button class="admin-tab-btn" onclick="switchAdminTab('support', this)">মেসেঞ্জার সাপোর্ট</button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('support', this)">সাপোর্ট চ্যাট ও টিউটোরিয়াল</button>
       </div>
 
       <!-- Tab 1: Separate Task Lists -->
@@ -936,7 +1110,7 @@
         </div>
       </div>
 
-      <!-- Tab 4: Registered ID Folder & Ban Folder (Shows Approved Work Balance per User) -->
+      <!-- Tab 4: Registered ID Folder, Clear Balance Display & Direct Bonus (Features 5 & 6) -->
       <div id="admin-tab-users" class="admin-tab-pane" style="display:none;">
         <div class="admin-card" style="border-color:#38bdf8; background:#162033; display:flex; justify-content:space-between; align-items:center;">
           <div>
@@ -946,9 +1120,17 @@
           <div style="font-size:24px; font-weight:700; color:#38bdf8;" id="admin-total-registered-count">0</div>
         </div>
 
+        <div class="admin-card" style="border-color:#00b87c;">
+          <h3 style="font-size:14px; margin-bottom:8px; color:#00e676;"><i class="fa-solid fa-coins"></i> যেকোনো ইউজারকে সরাসরি বোনাস দিন</h3>
+          <select id="adm-direct-bonus-user" class="admin-input"></select>
+          <input type="number" step="0.01" id="adm-direct-bonus-amt" class="admin-input" placeholder="বোনাসের পরিমাণ (৳)">
+          <input type="text" id="adm-direct-bonus-note" class="admin-input" placeholder="বোনাসের কারণ/নোট (ঐচ্ছিক)">
+          <button onclick="adminGiveDirectBonusToUser()" class="btn-block btn-green">সাথে সাথে বোনাস পাঠান</button>
+        </div>
+
         <div class="admin-card">
           <div class="file-folder-title">
-            <span><i class="fa-solid fa-folder-open"></i> রেজিস্টার্ড আইডি ফোল্ডার (Approved কাজের ব্যালেন্সসহ)</span>
+            <span><i class="fa-solid fa-folder-open"></i> রেজিস্টার্ড ইউজার ও বর্তমান ব্যালেন্স</span>
           </div>
           <div id="admin-reg-users-folder"></div>
         </div>
@@ -967,10 +1149,13 @@
         </div>
       </div>
 
-      <!-- Tab 5: Project Controls -->
+      <!-- Tab 5: Project Controls & Anytime Video Update (Features 3 & 4) -->
       <div id="admin-tab-projects" class="admin-tab-pane" style="display:none;">
         <div class="admin-card">
-          <h3 style="font-size:15px; margin-bottom:10px;">কাজ চালু/বন্ধ, রেট, পাসওয়ার্ড, নোটিশ ও ভিডিও</h3>
+          <h3 style="font-size:15px; margin-bottom:6px;">কাজ চালু/বন্ধ, রেট, পাসওয়ার্ড, নোটিশ ও ভিডিও</h3>
+          <p style="font-size:11.5px; color:#94a3b8; margin-bottom:10px;">
+            যেকোনো সময় ভিডিও লিংক বা ফাইল পরিবর্তন করে সেভ করলে সাথে সাথে ইউজার পেজে আপডেট হবে।
+          </p>
 
           <div class="file-folder-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
@@ -981,8 +1166,9 @@
             <input type="text" id="adm-pass-fb" class="admin-input" placeholder="ব্যবহারিক পাসওয়ার্ড">
             <input type="text" id="adm-notice-fb" class="admin-input" placeholder="Facebook কাজের নোটিশ">
             <input type="text" id="adm-video-url-fb" class="admin-input" placeholder="ভিডিও লিংক (YouTube/Drive/MP4)">
-            <label style="font-size:11.5px; color:#94a3b8;">অথবা ডিভাইস থেকে ভিডিও ফাইল:</label>
+            <label style="font-size:11.5px; color:#94a3b8;">অথবা ডিভাইস থেকে ভিডিও ফাইল (পরিবর্তনযোগ্য):</label>
             <input type="file" accept="video/*" class="admin-input" onchange="handleProjectVideoUpload('fb', event)">
+            <button type="button" onclick="adminClearProjectVideo('fb')" style="background:#334155; color:#f8fafc; border:none; padding:5px 10px; border-radius:7px; font-size:11px; cursor:pointer; margin-bottom:4px;">ভিডিও মুছুন</button>
           </div>
 
           <div class="file-folder-box">
@@ -994,8 +1180,9 @@
             <input type="text" id="adm-pass-gmail" class="admin-input" placeholder="ব্যবহারিক পাসওয়ার্ড">
             <input type="text" id="adm-notice-gmail" class="admin-input" placeholder="Gmail কাজের নোটিশ">
             <input type="text" id="adm-video-url-gmail" class="admin-input" placeholder="ভিডিও লিংক">
-            <label style="font-size:11.5px; color:#94a3b8;">অথবা ডিভাইস থেকে ভিডিও ফাইল:</label>
+            <label style="font-size:11.5px; color:#94a3b8;">অথবা ডিভাইস থেকে ভিডিও ফাইল (পরিবর্তনযোগ্য):</label>
             <input type="file" accept="video/*" class="admin-input" onchange="handleProjectVideoUpload('gmail', event)">
+            <button type="button" onclick="adminClearProjectVideo('gmail')" style="background:#334155; color:#f8fafc; border:none; padding:5px 10px; border-radius:7px; font-size:11px; cursor:pointer; margin-bottom:4px;">ভিডিও মুছুন</button>
           </div>
 
           <div class="file-folder-box">
@@ -1007,8 +1194,9 @@
             <input type="text" id="adm-pass-insta" class="admin-input" placeholder="ব্যবহারিক পাসওয়ার্ড">
             <input type="text" id="adm-notice-insta" class="admin-input" placeholder="Insta কাজের নোটিশ">
             <input type="text" id="adm-video-url-insta" class="admin-input" placeholder="ভিডিও লিংক">
-            <label style="font-size:11.5px; color:#94a3b8;">অথবা ডিভাইস থেকে ভিডিও ফাইল:</label>
+            <label style="font-size:11.5px; color:#94a3b8;">অথবা ডিভাইস থেকে ভিডিও ফাইল (পরিবর্তনযোগ্য):</label>
             <input type="file" accept="video/*" class="admin-input" onchange="handleProjectVideoUpload('insta', event)">
+            <button type="button" onclick="adminClearProjectVideo('insta')" style="background:#334155; color:#f8fafc; border:none; padding:5px 10px; border-radius:7px; font-size:11px; cursor:pointer; margin-bottom:4px;">ভিডিও মুছুন</button>
           </div>
 
           <div class="file-folder-box">
@@ -1019,8 +1207,9 @@
             <input type="number" step="0.1" id="adm-rate-math" class="admin-input" placeholder="প্রতি অংকের রেট (৳)">
             <input type="text" id="adm-notice-math" class="admin-input" placeholder="Math কাজের নোটিশ">
             <input type="text" id="adm-video-url-math" class="admin-input" placeholder="ভিডিও লিংক">
-            <label style="font-size:11.5px; color:#94a3b8;">অথবা ডিভাইস থেকে ভিডিও ফাইল:</label>
+            <label style="font-size:11.5px; color:#94a3b8;">অথবা ডিভাইস থেকে ভিডিও ফাইল (পরিবর্তনযোগ্য):</label>
             <input type="file" accept="video/*" class="admin-input" onchange="handleProjectVideoUpload('math', event)">
+            <button type="button" onclick="adminClearProjectVideo('math')" style="background:#334155; color:#f8fafc; border:none; padding:5px 10px; border-radius:7px; font-size:11px; cursor:pointer; margin-bottom:4px;">ভিডিও মুছুন</button>
           </div>
 
           <button onclick="adminSaveAllProjectSettings()" class="btn-block btn-green">সব সেটিংস সেভ করুন</button>
@@ -1041,12 +1230,18 @@
         </div>
       </div>
 
-      <!-- Tab 7: Running Notice, Target, Gift Codes & Links -->
+      <!-- Tab 7: Running Notice, Refer Rate Control, Target, Gift Codes & Links (Features 11, 12, 15) -->
       <div id="admin-tab-gift" class="admin-tab-pane" style="display:none;">
         <div class="admin-card">
           <h3 style="font-size:14px; margin-bottom:8px;">হোম পেজের চলমান নোটিশ পরিবর্তন</h3>
           <input type="text" id="adm-running-notice-input" class="admin-input" placeholder="নতুন চলমান নোটিশ লিখুন">
           <button onclick="adminSaveRunningNotice()" class="btn-block btn-blue">চলমান নোটিশ সেভ করুন</button>
+        </div>
+
+        <div class="admin-card" style="border-color:#3b5bdb;">
+          <h3 style="font-size:14px; margin-bottom:8px; color:#60a5fa;">রেফার বোনাস রেট নিয়ন্ত্রণ (বাড়ানো/কমানো)</h3>
+          <input type="number" step="0.5" id="adm-refer-rate-input" class="admin-input" placeholder="প্রতি ভেরিফাই রেফার বোনাস (৳)">
+          <button onclick="adminSaveReferRate()" class="btn-block btn-blue">রেফার রেট আপডেট করুন</button>
         </div>
 
         <div class="admin-card">
@@ -1085,8 +1280,20 @@
         </div>
       </div>
 
-      <!-- Tab 9: Messenger Style Support Chat -->
+      <!-- Tab 9: Messenger Support Chat + Training Tutorial Video Manager (Features 4, 9, 10, 17) -->
       <div id="admin-tab-support" class="admin-tab-pane" style="display:none;">
+        <div class="admin-card" style="border-color:#38bdf8;">
+          <h3 style="font-size:14px; margin-bottom:8px; color:#38bdf8;"><i class="fa-solid fa-clapperboard"></i> Training Tutorials ভিডিও সেট ও পরিবর্তন</h3>
+          <input type="text" id="adm-tutorial-title" class="admin-input" placeholder="টিউটোরিয়ালের শিরোনাম (যেমন: কাজ শেখার গাইড)">
+          <input type="text" id="adm-tutorial-video-url" class="admin-input" placeholder="টিউটোরিয়াল ভিডিও লিংক (YouTube/Drive/MP4)">
+          <label style="font-size:11.5px; color:#94a3b8;">অথবা ডিভাইস থেকে ভিডিও ফাইল (পরিবর্তনযোগ্য):</label>
+          <input type="file" accept="video/*" class="admin-input" onchange="handleTutorialVideoFile(event)">
+          <div style="display:flex; gap:8px;">
+            <button onclick="adminSaveTutorialVideo()" class="btn-block btn-green" style="margin:0;">টিউটোরিয়াল সেভ করুন</button>
+            <button onclick="adminClearTutorialVideo()" style="background:#e03131; color:#fff; border:none; padding:0 12px; border-radius:10px; font-weight:700; cursor:pointer; white-space:nowrap;">ভিডিও সরান</button>
+          </div>
+        </div>
+
         <div class="admin-card">
           <h3 style="font-size:15px; margin-bottom:8px;">মেসেঞ্জার সাপোর্ট চ্যাট</h3>
           <select id="admin-chat-user-select" class="admin-input" onchange="onAdminSelectChatUser(this.value)"></select>
@@ -1103,9 +1310,8 @@
           </div>
 
           <input type="text" id="adm-reply-input" class="admin-input" style="margin-top:10px;" placeholder="মেসেঞ্জারে রিপ্লাই লিখুন...">
-          <input type="text" id="adm-reply-video-url" class="admin-input" placeholder="ভিডিও লিংক দিন (ঐচ্ছিক)">
-          <label style="font-size:11.5px; color:#94a3b8;">অথবা ডিভাইস থেকে ভিডিও ফাইল পাঠান:</label>
-          <input type="file" id="adm-reply-video-file" accept="video/*" class="admin-input" onchange="handleAdminSupportVideoFile(event)">
+          <label style="font-size:11.5px; color:#94a3b8;">ফটো রিপ্লাই (ঐচ্ছিক):</label>
+          <input type="file" id="adm-reply-photo-file" accept="image/*" class="admin-input" onchange="handleAdminReplyPhoto(event)">
           <button onclick="adminSendSupportReply()" class="btn-block btn-green">মেসেঞ্জারে রিপ্লাই পাঠান</button>
         </div>
       </div>
@@ -1166,7 +1372,7 @@
       <header class="top-header">
         <div class="header-bar">
           <button class="icon-btn" onclick="toggleDrawer(true)"><i class="fa-solid fa-bars"></i></button>
-          <div class="brand-title" onclick="handleSecretTitleTap()">BANGLADESH EARNING</div>
+          <div id="admin-secret-trigger" class="brand-title" onclick="handleSecretTitleTap()">BANGLADESH EARNING</div>
           <button class="icon-btn" onclick="navigateTo('help')"><i class="fa-solid fa-headset"></i></button>
         </div>
 
@@ -1282,7 +1488,14 @@
           </div>
 
           <div id="notice-fb-view" class="task-notice-box"></div>
-          <div id="video-fb-view" class="task-video-box"></div>
+          <div id="banner-fb-video" class="project-video-banner" onclick="toggleProjectVideoView('fb')">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fa-solid fa-circle-play" style="font-size:22px; color:#38bdf8;"></i>
+              <span style="font-size:13px; font-weight:700;">ভিডিও — এই প্রজেক্টের ভিডিও দেখতে এখানে ক্লিক করুন</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" id="chevron-fb-video"></i>
+          </div>
+          <div id="video-fb-view" class="project-video-player-box"></div>
           <div id="closed-fb-view" class="task-closed-banner">⛔ এই কাজটি বর্তমানে অ্যাডমিন কর্তৃক বন্ধ রাখা হয়েছে।</div>
 
           <div id="form-wrap-fb">
@@ -1331,7 +1544,14 @@
           </div>
 
           <div id="notice-gmail-view" class="task-notice-box"></div>
-          <div id="video-gmail-view" class="task-video-box"></div>
+          <div id="banner-gmail-video" class="project-video-banner" onclick="toggleProjectVideoView('gmail')">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fa-solid fa-circle-play" style="font-size:22px; color:#38bdf8;"></i>
+              <span style="font-size:13px; font-weight:700;">ভিডিও — এই প্রজেক্টের ভিডিও দেখতে এখানে ক্লিক করুন</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" id="chevron-gmail-video"></i>
+          </div>
+          <div id="video-gmail-view" class="project-video-player-box"></div>
           <div id="closed-gmail-view" class="task-closed-banner">⛔ এই কাজটি বর্তমানে অ্যাডমিন কর্তৃক বন্ধ রাখা হয়েছে।</div>
 
           <div id="form-wrap-gmail">
@@ -1376,7 +1596,14 @@
           </div>
 
           <div id="notice-insta-view" class="task-notice-box"></div>
-          <div id="video-insta-view" class="task-video-box"></div>
+          <div id="banner-insta-video" class="project-video-banner" onclick="toggleProjectVideoView('insta')">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fa-solid fa-circle-play" style="font-size:22px; color:#38bdf8;"></i>
+              <span style="font-size:13px; font-weight:700;">ভিডিও — এই প্রজেক্টের ভিডিও দেখতে এখানে ক্লিক করুন</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" id="chevron-insta-video"></i>
+          </div>
+          <div id="video-insta-view" class="project-video-player-box"></div>
           <div id="closed-insta-view" class="task-closed-banner">⛔ এই কাজটি বর্তমানে অ্যাডমিন কর্তৃক বন্ধ রাখা হয়েছে।</div>
 
           <div id="form-wrap-insta">
@@ -1425,7 +1652,14 @@
           </div>
 
           <div id="custom-task-notice" class="task-notice-box"></div>
-          <div id="custom-task-video" class="task-video-box"></div>
+          <div id="banner-custom-video" class="project-video-banner" onclick="toggleCustomVideoView()">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fa-solid fa-circle-play" style="font-size:22px; color:#38bdf8;"></i>
+              <span style="font-size:13px; font-weight:700;">ভিডিও — এই প্রজেক্টের ভিডিও দেখতে এখানে ক্লিক করুন</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" id="chevron-custom-video"></i>
+          </div>
+          <div id="custom-task-video" class="project-video-player-box"></div>
           <div id="custom-task-closed" class="task-closed-banner">⛔ এই কাজটি বর্তমানে বন্ধ আছে।</div>
 
           <div id="custom-task-form-wrap">
@@ -1469,7 +1703,7 @@
         </div>
       </section>
 
-      <!-- 6. TARGET BONUS PAGE -->
+      <!-- 6. TARGET BONUS PAGE (Features 11 & 15) -->
       <section id="page-target-bonus" class="page-section">
         <div class="card" style="text-align:center;">
           <div style="background:#edf2ff; color:#3b5bdb; padding:10px 14px; border-radius:20px; font-size:13px; font-weight:600; display:inline-block; margin-bottom:16px;">
@@ -1507,7 +1741,7 @@
         </div>
       </section>
 
-      <!-- 7. REFER PAGE -->
+      <!-- 7. REFER PAGE (Feature 12) -->
       <section id="page-refer" class="page-section">
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
           <div class="card" style="text-align:center; margin-bottom:0;">
@@ -1530,7 +1764,7 @@
           <div style="font-size:42px; color:#fab005; margin-bottom:8px;"><i class="fa-solid fa-gift"></i></div>
           <h3 style="font-size:18px; font-weight:700;">আপনার বন্ধুকে রেফার করুন 🤝</h3>
           <p style="font-size:13px; color:#475569; margin:6px 0 14px;">
-            প্রতি ভেরিফাই রেফারে পাবেন <b style="color:#1c7ed6;">৳30 টাকা বোনাস</b> 🎉
+            প্রতি ভেরিফাই রেফারে পাবেন <b style="color:#1c7ed6;">৳<span id="user-refer-rate-display">30</span> টাকা বোনাস</b> 🎉
           </p>
 
           <div class="copy-row" id="row-ref-link" style="margin-bottom:12px; background:#f1f5f9;">
@@ -1542,7 +1776,7 @@
           </button>
 
           <div style="margin-top:14px; border:1px dashed #cbd5e1; border-radius:12px; padding:10px; font-size:12px; color:#475569;">
-            ℹ️ আপনার রেফারেল লিঙ্কটি বন্ধুদের সাথে শেয়ার করুন। তারা লিংকে ক্লিক করে রেজিস্ট্রেশন করলে এবং তাদের <b>১০টি Approved Gmail</b> হলে আপনি ৩০ টাকা বোনাস পাবেন। (কোনো সময়সীমা নেই)
+            ℹ️ আপনার রেফারেল লিঙ্কটি বন্ধুদের সাথে শেয়ার করুন। তারা লিংকে ক্লিক করে রেজিস্ট্রেশন করলে এবং তাদের <b>১০টি Approved Gmail</b> হলে আপনি <b id="ref-rule-rate-text">৩০ টাকা</b> বোনাস পাবেন। (কোনো সময়সীমা নেই)
           </div>
         </div>
       </section>
@@ -1578,7 +1812,14 @@
       <section id="page-math-task" class="page-section">
         <div class="card">
           <div id="notice-math-view" class="task-notice-box"></div>
-          <div id="video-math-view" class="task-video-box"></div>
+          <div id="banner-math-video" class="project-video-banner" onclick="toggleProjectVideoView('math')">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <i class="fa-solid fa-circle-play" style="font-size:22px; color:#38bdf8;"></i>
+              <span style="font-size:13px; font-weight:700;">ভিডিও — এই প্রজেক্টের ভিডিও দেখতে এখানে ক্লিক করুন</span>
+            </div>
+            <i class="fa-solid fa-chevron-down" id="chevron-math-video"></i>
+          </div>
+          <div id="video-math-view" class="project-video-player-box"></div>
           <div id="closed-math-view" class="task-closed-banner">⛔ এই কাজটি বর্তমানে অ্যাডমিন কর্তৃক বন্ধ রাখা হয়েছে।</div>
 
           <div id="math-lock-view" style="text-align:center; padding:18px 8px;">
@@ -1616,8 +1857,28 @@
         </div>
       </section>
 
-      <!-- 10. WALLET PAGE -->
+      <!-- 10. WALLET PAGE (Feature 8: Separate Withdrawal History Top View) -->
       <section id="page-wallet" class="page-section">
+        <div class="withdraw-approved-top-card">
+          <div>
+            <div style="font-size:11.5px; color:#94a3b8; font-weight:600;">WITHDRAWAL HISTORY</div>
+            <div style="font-size:15px; font-weight:700; margin-top:2px;">মোট Approved উইথড্র</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="withdraw-count-pill" id="separate-approved-withdraw-count">0</div>
+            <button type="button" onclick="toggleSeparateWithdrawList()" style="background:#334155; color:#fff; border:none; padding:8px 11px; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer;">
+              দেখুন
+            </button>
+          </div>
+        </div>
+
+        <div id="separate-withdraw-history-card" class="card" style="display:none;">
+          <div style="font-weight:700; font-size:14px; margin-bottom:10px; color:#0f172a;">
+            <i class="fa-solid fa-clock-rotate-left" style="color:#00b87c;"></i> Withdrawal History তালিকা
+          </div>
+          <div id="separate-withdraw-list-body"></div>
+        </div>
+
         <div class="card">
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
             <button type="button" class="btn-outline" style="margin:0; background:#edf2ff; color:#3b5bdb; border-color:#bac8ff;" onclick="showWalletTab('income')">
@@ -1675,35 +1936,84 @@
         </div>
       </section>
 
-      <!-- 11. HELP / ADMIN SUPPORT WITH TELEGRAM LINK BESIDE IT -->
+      <!-- 11. HELP / ADMIN SUPPORT WITH PHOTO, VOICE, FULLSCREEN & TRAINING TUTORIALS (Features 9, 10, 17) -->
       <section id="page-help" class="page-section">
         <div class="card">
           <div class="support-header-row">
             <div class="task-title">
               <i class="fa-brands fa-facebook-messenger" style="color:#0084ff;"></i> Admin Support
             </div>
-            <a id="support-telegram-link" href="https://t.me/BangladeshEarningOfficial" target="_blank" class="support-tg-pill">
-              <i class="fa-brands fa-telegram" style="font-size:15px;"></i>
-              <span>Telegram</span>
-            </a>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" onclick="toggleFullscreenSupportChat(true)" style="background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer;">
+                <i class="fa-solid fa-expand"></i> Full Screen
+              </button>
+              <a id="support-telegram-link" href="https://t.me/BangladeshEarningOfficial" target="_blank" class="support-tg-pill">
+                <i class="fa-brands fa-telegram" style="font-size:15px;"></i>
+                <span>Telegram</span>
+              </a>
+            </div>
           </div>
           <p style="font-size:12.5px; color:#64748b; margin-bottom:12px;">
-            মেসেজ বা ভিডিও পাঠিয়ে সরাসরি অ্যাডমিনের সাথে কথা বলুন অথবা পাশে থাকা টেলিগ্রাম লিংকে জয়েন করুন।
+            মেসেজ, ফটো বা ভয়েস পাঠিয়ে সরাসরি অ্যাডমিনের সাথে কথা বলুন।
           </p>
 
           <div class="chat-box" id="support-chat-box">
-            <div class="msg msg-admin">আসসালামু আলাইকুম! BANGLADESH EARNING সাপোর্টে আপনাকে স্বাগতম। কীভাবে সাহায্য করতে পারি?</div>
+            <div class="fullscreen-chat-bar">
+              <span><i class="fa-brands fa-facebook-messenger"></i> Admin Support (Full Screen)</span>
+              <button type="button" onclick="toggleFullscreenSupportChat(false)" style="background:rgba(15,23,42,0.28); color:#fff; border:none; padding:5px 11px; border-radius:8px; font-weight:700; cursor:pointer;">
+                ✕ বন্ধ করুন
+              </button>
+            </div>
+            <div id="support-messages-inner" style="display:flex; flex-direction:column; gap:8px;">
+              <div class="msg msg-admin">আসসালামু আলাইকুম! BANGLADESH EARNING সাপোর্টে আপনাকে স্বাগতম। কীভাবে সাহায্য করতে পারি?</div>
+            </div>
+            <div class="fullscreen-chat-composer">
+              <input type="text" id="fs-support-input" class="form-control" style="flex:1;" placeholder="মেসেজ লিখুন...">
+              <button type="button" id="fs-voice-btn" onclick="toggleVoiceRecording()" style="background:#3b5bdb; color:#fff; border:none; border-radius:10px; padding:0 12px; cursor:pointer;" title="ভয়েস রেকর্ড">
+                <i class="fa-solid fa-microphone"></i>
+              </button>
+              <button type="button" onclick="sendSupportMsg(null)" style="background:#00b87c; color:#fff; border:none; border-radius:10px; padding:0 14px; cursor:pointer;">
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </div>
           </div>
 
           <form onsubmit="sendSupportMsg(event)" style="display:flex; flex-direction:column; gap:8px;">
             <div style="display:flex; gap:8px;">
               <input type="text" id="support-input" class="form-control" placeholder="আপনার মেসেজ লিখুন...">
+              <button type="button" id="voice-record-btn" onclick="toggleVoiceRecording()" style="background:#3b5bdb; border:none; border-radius:11px; padding:0 14px; color:#fff; cursor:pointer;" title="ভয়েস রেকর্ড করুন">
+                <i class="fa-solid fa-microphone"></i>
+              </button>
               <button type="submit" class="btn-green" style="border:none; border-radius:11px; padding:0 16px; color:#fff; cursor:pointer;">
                 <i class="fa-solid fa-paper-plane"></i>
               </button>
             </div>
-            <input type="file" id="user-support-video" accept="video/*" class="form-control" style="padding:8px; font-size:12px;" onchange="handleUserSupportVideo(event)">
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:12px; color:#475569;">
+              <label style="display:inline-flex; align-items:center; gap:6px; background:#f1f5f9; padding:7px 11px; border-radius:9px; cursor:pointer; font-weight:600;">
+                <i class="fa-solid fa-image" style="color:#00b87c;"></i>
+                <span>ফটো যুক্ত করুন</span>
+                <input type="file" id="user-support-photo" accept="image/*" style="display:none;" onchange="handleUserSupportPhoto(event)">
+              </label>
+              <span id="support-attachment-status" style="color:#0ca678; font-weight:600;"></span>
+            </div>
           </form>
+
+          <!-- Feature 9: Training Tutorials Section Below Admin Support -->
+          <div class="tutorial-card">
+            <div style="display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; color:#0f172a;">
+              <i class="fa-solid fa-graduation-cap" style="color:#3b5bdb;"></i>
+              <span>Training Tutorials</span>
+            </div>
+            <div id="tutorial-status-text" style="font-size:12.5px; color:#64748b; margin-top:6px;">
+              ভিডিও টিউটোরিয়াল শীঘ্রই আসছে...
+            </div>
+            <button type="button" id="tutorial-open-btn" class="tutorial-trigger-btn" onclick="toggleTutorialPlayer()">
+              <span><i class="fa-solid fa-play-circle" style="color:#38bdf8;"></i> <span id="tutorial-btn-label">টিউটোরিয়াল ভিডিও দেখুন</span></span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div id="tutorial-player-area" class="tutorial-player-area"></div>
+          </div>
         </div>
       </section>
 
@@ -1743,7 +2053,7 @@
         </div>
       </section>
 
-      <!-- 13. PROFILE / ACCOUNT SETTINGS -->
+      <!-- 13. PROFILE / ACCOUNT SETTINGS (Feature 16) -->
       <section id="page-profile" class="page-section">
         <div class="card">
           <div style="text-align:center; margin-bottom:16px;">
@@ -1754,6 +2064,9 @@
               </label>
               <input type="file" id="avatar-upload" accept="image/*" style="display:none;" onchange="previewAvatar(event)">
             </div>
+            <label for="avatar-upload" style="display:inline-block; background:#edf2ff; color:#3b5bdb; font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px; cursor:pointer; margin-bottom:6px;">
+              <i class="fa-solid fa-image"></i> প্রোফাইল ছবি পরিবর্তন করুন
+            </label>
             <h3 style="font-size:18px; font-weight:700;">Account Settings</h3>
           </div>
 
@@ -1955,7 +2268,8 @@
         registeredUsers: Array.isArray(cloudSys.registeredUsers) ? cloudSys.registeredUsers : (currentSys.registeredUsers || []),
         customTasks: Array.isArray(cloudSys.customTasks) ? cloudSys.customTasks : (currentSys.customTasks || []),
         projects: { ...currentSys.projects, ...(cloudSys.projects || {}) },
-        targetConfig: { ...currentSys.targetConfig, ...(cloudSys.targetConfig || {}) }
+        targetConfig: { ...currentSys.targetConfig, ...(cloudSys.targetConfig || {}) },
+        tutorialConfig: { ...currentSys.tutorialConfig, ...(cloudSys.tutorialConfig || {}) }
       };
       localStorage.setItem("bd_earning_sys_v5", JSON.stringify(mergedSys));
       if (window.checkAndEnforceBanStatus) window.checkAndEnforceBanStatus();
@@ -1997,6 +2311,7 @@
       }
       const val = snap.val();
       window.setCloudWithdraws(Array.isArray(val) ? val : Object.values(val));
+      window.refreshUI();
       if (window.getCurrentAdminIndex() !== null) {
         window.renderAdminPanel();
       }
@@ -2026,7 +2341,7 @@
     const SITE_START_DATE = new Date('2026-12-06T00:00:00+06:00').getTime();
     const MATH_UNLOCK_DURATION_DAYS = 10;
     const MATH_UNLOCK_DURATION_MS = MATH_UNLOCK_DURATION_DAYS * 24 * 60 * 60 * 1000;
-    const WELCOME_POPUP_INTERVAL_MS = 5 * 60 * 1000; // Every 5 minutes
+    const WELCOME_POPUP_INTERVAL_MS = 5 * 60 * 1000; // Every 5 minutes (Feature 1)
 
     let selectedWithdrawAmount = 100;
     let currentMathAnswer = 27;
@@ -2034,16 +2349,26 @@
     let titleTapTimer = null;
     let currentAdminIndex = null;
     let activeCustomTaskId = null;
-    let tempSupportVideoData = null;
+    let tempSupportPhotoData = null;
+    let tempSupportVoiceData = null;
+    let tempAdminReplyPhotoData = null;
+    let mediaRecorderInstance = null;
+    let recordedAudioChunks = [];
+    let isRecordingVoice = false;
     let cloudTasksCache = [];
     let cloudWithdrawsCache = [];
     let selectedAdminChatEmail = null;
     let taskSuccessTimer = null;
+    let separateWithdrawListOpen = false;
+    let tutorialPlayerOpen = false;
+    const projectVideoOpenState = { fb: false, gmail: false, insta: false, math: false };
+    let customVideoOpenState = false;
 
     window.getCurrentAdminIndex = () => currentAdminIndex;
     window.setCloudTasks = (arr) => { cloudTasksCache = Array.isArray(arr) ? arr : []; };
     window.setCloudWithdraws = (arr) => { cloudWithdrawsCache = Array.isArray(arr) ? arr : []; };
 
+    // Feature 1 & 2: Welcome Popup every 5 minutes when logged in
     function openWelcomePopup() {
       const user = window.getAppData();
       if (!user) return;
@@ -2065,7 +2390,6 @@
       }
     }
 
-    // Pop up every 5 minutes when a user is logged in
     setInterval(() => {
       const user = window.getAppData();
       const mainAppVisible = document.getElementById('main-app') && document.getElementById('main-app').style.display !== 'none';
@@ -2163,6 +2487,11 @@
           parsed.customTasks = Array.isArray(parsed.customTasks) ? parsed.customTasks : [];
           parsed.giftCodes = parsed.giftCodes && typeof parsed.giftCodes === 'object' ? parsed.giftCodes : {};
           parsed.revokedGiftCodes = Array.isArray(parsed.revokedGiftCodes) ? parsed.revokedGiftCodes : [];
+          parsed.referRate = typeof parsed.referRate === 'number' ? parsed.referRate : (parseFloat(parsed.referRate) || 30);
+          parsed.adminEntryOpen = parsed.adminEntryOpen !== false;
+          parsed.tutorialConfig = parsed.tutorialConfig && typeof parsed.tutorialConfig === 'object'
+            ? parsed.tutorialConfig
+            : { title: 'Training Tutorial', video: '', videoFile: '' };
           return parsed;
         } catch (e) {}
       }
@@ -2171,7 +2500,10 @@
         runningNotice: 'লাইভ ক্লাসে গিফট কোড বোনাস দেওয়া হয় • প্রতিদিন নিয়মিত কাজ করে ইনকাম করুন • উইথড্র ১০০ থেকে ১০০০ টাকা (চার্জ ১০ টাকা)।',
         telegramLink: 'https://t.me/BangladeshEarningOfficial',
         refBaseLink: window.location.origin + window.location.pathname,
+        referRate: 30,
+        adminEntryOpen: true,
         targetConfig: { days: 20, goal: 20, bonus: 200 },
+        tutorialConfig: { title: 'Training Tutorial', video: '', videoFile: '' },
         registeredUsers: [],
         admins: [
           { name: 'CEO', email: '', password: '266559', isCEO: true, active: true },
@@ -2252,14 +2584,19 @@
       if (currentAdminIndex !== null) renderAdminPanel();
     }
 
-    // 3. Secret Admin Access (5 taps on "BANGLADESH EARNING")
+    // 3. Secret Admin Access: 10 taps on "BANGLADESH EARNING" (Feature 13 & 14)
     function handleSecretTitleTap() {
+      // If admin is currently inside & session locked, block outside re-entry trigger
+      if (currentAdminIndex !== null) return;
+      const sys = window.getSystemConfig();
+      if (sys.adminEntryOpen === false) {
+        return;
+      }
       titleTapCount++;
       clearTimeout(titleTapTimer);
-      titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 1800);
-      if (titleTapCount >= 5) {
+      titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 2600);
+      if (titleTapCount >= 10) {
         titleTapCount = 0;
-        const sys = window.getSystemConfig();
         const sel = document.getElementById('admin-role-select');
         sel.innerHTML = sys.admins.map((a, idx) =>
           `<option value="${idx}">${a.name} ${a.isCEO ? '(প্রথম অ্যাডমিন)' : (a.active ? '(সক্রিয়)' : '(পাসওয়ার্ড সেট করা নেই)')}</option>`
@@ -2288,15 +2625,51 @@
       }
 
       currentAdminIndex = idx;
+      // Feature 14: Lock admin session & close entry trigger while inside
+      sys.adminEntryOpen = false;
+      localStorage.setItem('bd_earning_sys_v5', JSON.stringify(sys));
+      if (window.syncSystemToRTDB) window.syncSystemToRTDB(sys);
+
       closeAdminModal();
       closeWelcomePopup();
       document.getElementById('secret-admin-panel').classList.add('active');
+      updateAdminEntryTriggerVisual();
       renderAdminPanel();
+    }
+
+    // Feature 14: Admin can toggle entry path or restore on exit
+    function adminToggleEntryGate() {
+      const sys = window.getSystemConfig();
+      sys.adminEntryOpen = !sys.adminEntryOpen;
+      saveSystemConfig(sys);
+      updateAdminEntryTriggerVisual();
+    }
+
+    function updateAdminEntryTriggerVisual() {
+      const sys = window.getSystemConfig();
+      const triggerEl = document.getElementById('admin-secret-trigger');
+      const toggleBtn = document.getElementById('admin-entry-toggle-btn');
+      if (triggerEl) {
+        if (sys.adminEntryOpen === false || currentAdminIndex !== null) {
+          triggerEl.classList.add('entry-locked');
+        } else {
+          triggerEl.classList.remove('entry-locked');
+        }
+      }
+      if (toggleBtn) {
+        toggleBtn.innerText = sys.adminEntryOpen === false ? 'প্রবেশ পথ: বন্ধ' : 'প্রবেশ পথ: চালু';
+      }
     }
 
     function exitAdminPanel() {
       currentAdminIndex = null;
+      const sys = window.getSystemConfig();
+      sys.adminEntryOpen = true;
+      localStorage.setItem('bd_earning_sys_v5', JSON.stringify(sys));
+      if (window.syncSystemToRTDB) window.syncSystemToRTDB(sys);
       document.getElementById('secret-admin-panel').classList.remove('active');
+      updateAdminEntryTriggerVisual();
+      refreshUI();
     }
 
     function switchAdminTab(tab, btn) {
@@ -2318,6 +2691,7 @@
       if (!me) return;
       document.getElementById('active-admin-badge').innerText = `${me.name} ${me.isCEO ? '👑' : ''}`;
       document.getElementById('adm-fund-display').innerText = Number(sys.adminFund).toFixed(2);
+      updateAdminEntryTriggerVisual();
 
       const regCountEl = document.getElementById('admin-total-registered-count');
       if (regCountEl) {
@@ -2334,7 +2708,6 @@
       });
       const allTasks = Array.from(mergedMap.values());
 
-      // Compute Approved Task Money per user email
       const approvedTaskMoneyByEmail = new Map();
       allTasks.forEach(t => {
         if (t.status === 'Approved' && t.userEmail) {
@@ -2424,10 +2797,28 @@
         </div>
       `).join('') : '<div style="font-size:12px; color:#64748b;">অ্যাপ্রুভড উইথড্র ফোল্ডার খালি।</div>';
 
+      // Feature 5 & 6: Direct bonus selector + clear current balance display per user
+      const bonusUserSel = document.getElementById('adm-direct-bonus-user');
+      const bonusCandidates = [...sys.registeredUsers];
+      if (user && !bonusCandidates.some(u => String(u.email || '').toLowerCase() === String(user.email || '').toLowerCase())) {
+        bonusCandidates.unshift({ name: user.name, email: user.email, balance: user.balance || 0 });
+      }
+      if (bonusUserSel) {
+        const prevBonusSel = bonusUserSel.value;
+        bonusUserSel.innerHTML = bonusCandidates.length
+          ? bonusCandidates.map(u => {
+              const em = String(u.email || '').toLowerCase().trim();
+              const isCurr = user && String(user.email || '').toLowerCase().trim() === em;
+              const balVal = isCurr ? Number(user.balance || 0) : Number(u.balance || 0);
+              return `<option value="${u.email}" ${prevBonusSel === u.email ? 'selected' : ''}>${u.name} (${u.email}) — ব্যালেন্স: ৳${balVal.toFixed(2)}</option>`;
+            }).join('')
+          : '<option value="">কোনো ইউজার নেই</option>';
+      }
+
       const regFolder = document.getElementById('admin-reg-users-folder');
       const banFolder = document.getElementById('admin-banned-users-folder');
-      const activeUsers = sys.registeredUsers.map((u, idx) => ({ ...u, origIdx: idx })).filter(u => !u.banned);
-      const bannedUsers = sys.registeredUsers.map((u, idx) => ({ ...u, origIdx: idx })).filter(u => !!u.banned);
+      const activeUsers = bonusCandidates.filter(u => !u.banned);
+      const bannedUsers = bonusCandidates.filter(u => !!u.banned);
 
       regFolder.innerHTML = activeUsers.length ? activeUsers.map(u => {
         const em = String(u.email || '').toLowerCase().trim();
@@ -2438,7 +2829,7 @@
           <div style="background:#1e293b; padding:10px; border-radius:9px; margin-bottom:8px; border:1px solid #334155; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px;">
             <div>
               <b>${u.name}</b> <span style="color:#94a3b8;">(${u.email})</span><br>
-              <span style="color:#00e676; font-weight:700;">বর্তমান ব্যালেন্স: ৳${liveBal.toFixed(2)}</span> •
+              <span style="color:#00e676; font-weight:700; font-size:13px;">অ্যাকাউন্ট ব্যালেন্স: ৳${liveBal.toFixed(2)}</span> •
               <span style="color:#38bdf8; font-weight:700;">Approved কাজ: ৳${approvedTaskMoney.toFixed(2)}</span>
             </div>
             <button onclick="adminToggleBanUser('${encodeURIComponent(u.email)}')" style="background:#e03131; color:#fff; border:none; padding:5px 10px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer; flex-shrink:0;">ব্যান করুন</button>
@@ -2492,9 +2883,19 @@
       `).join('');
 
       document.getElementById('adm-running-notice-input').value = sys.runningNotice || '';
+      if (document.getElementById('adm-refer-rate-input')) {
+        document.getElementById('adm-refer-rate-input').value = sys.referRate !== undefined ? sys.referRate : 30;
+      }
       document.getElementById('adm-target-days').value = sys.targetConfig.days;
       document.getElementById('adm-target-goal').value = sys.targetConfig.goal;
       document.getElementById('adm-target-bonus').value = sys.targetConfig.bonus;
+
+      if (document.getElementById('adm-tutorial-title')) {
+        document.getElementById('adm-tutorial-title').value = (sys.tutorialConfig && sys.tutorialConfig.title) || 'Training Tutorial';
+      }
+      if (document.getElementById('adm-tutorial-video-url')) {
+        document.getElementById('adm-tutorial-video-url').value = (sys.tutorialConfig && sys.tutorialConfig.video) || '';
+      }
 
       const activeGiftEntries = Object.entries(sys.giftCodes || {});
       document.getElementById('adm-gift-list').innerHTML = activeGiftEntries.length
@@ -2608,7 +3009,8 @@
           return `
             <div class="${cls}">
               ${m.text ? `<div>${m.text}</div>` : ''}
-              ${m.video ? `<video src="${m.video}" controls style="width:100%; max-height:140px; border-radius:8px; margin-top:4px;"></video>` : ''}
+              ${m.photo ? `<img src="${m.photo}" alt="Support photo">` : ''}
+              ${m.audio ? `<audio src="${m.audio}" controls></audio>` : ''}
             </div>
           `;
         }).join('');
@@ -2618,6 +3020,7 @@
       }
     };
 
+    // Feature 4: Upload or clear project video anytime
     function handleProjectVideoUpload(key, e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -2626,9 +3029,58 @@
         const sys = window.getSystemConfig();
         sys.projects[key].videoFile = ev.target.result;
         saveSystemConfig(sys);
-        alert(`${key.toUpperCase()} কাজের ভিডিও সেট হয়েছে!`);
+        alert(`${key.toUpperCase()} কাজের ভিডিও আপডেট হয়েছে!`);
       };
       reader.readAsDataURL(file);
+    }
+
+    function adminClearProjectVideo(key) {
+      const sys = window.getSystemConfig();
+      sys.projects[key].video = '';
+      sys.projects[key].videoFile = '';
+      saveSystemConfig(sys);
+      alert(`${key.toUpperCase()} কাজের ভিডিও মুছে ফেলা হয়েছে!`);
+    }
+
+    // Feature 6: Direct bonus to any user with instant balance & income history update
+    async function adminGiveDirectBonusToUser() {
+      const selEmail = document.getElementById('adm-direct-bonus-user').value;
+      const amt = parseFloat(document.getElementById('adm-direct-bonus-amt').value);
+      const note = (document.getElementById('adm-direct-bonus-note').value || 'Admin Direct Bonus').trim();
+      if (!selEmail) return alert('একজন ইউজার নির্বাচন করুন!');
+      if (isNaN(amt) || amt <= 0) return alert('সঠিক বোনাসের পরিমাণ দিন!');
+
+      const normEmail = selEmail.toLowerCase().trim();
+      const sys = window.getSystemConfig();
+      const rIdx = sys.registeredUsers.findIndex(u => String(u.email || '').toLowerCase().trim() === normEmail);
+      if (rIdx !== -1) {
+        sys.registeredUsers[rIdx].balance = Number(sys.registeredUsers[rIdx].balance || 0) + amt;
+        localStorage.setItem('bd_earning_sys_v5', JSON.stringify(sys));
+        if (window.syncSystemToRTDB) await window.syncSystemToRTDB(sys);
+      }
+
+      if (window.fetchAndUpdateTargetUserRTDB) {
+        await window.fetchAndUpdateTargetUserRTDB(normEmail, (u) => {
+          u.balance = Number(u.balance || 0) + amt;
+          u.incomeHistory.unshift({
+            title: note,
+            amount: amt,
+            date: new Date().toLocaleDateString('bn-BD')
+          });
+        });
+      } else {
+        const localUser = window.getAppData();
+        if (localUser && localUser.email === normEmail) {
+          localUser.balance = Number(localUser.balance || 0) + amt;
+          localUser.incomeHistory.unshift({ title: note, amount: amt, date: new Date().toLocaleDateString('bn-BD') });
+          saveAppData(localUser, true);
+        }
+      }
+
+      document.getElementById('adm-direct-bonus-amt').value = '';
+      document.getElementById('adm-direct-bonus-note').value = '';
+      alert(`${normEmail}-এর অ্যাকাউন্টে ৳${amt.toFixed(2)} বোনাস যুক্ত হয়েছে!`);
+      renderAdminPanel();
     }
 
     function adminAddFund() {
@@ -2696,6 +3148,9 @@
         ? matchedTask.userEmail
         : (window.getAppData() ? window.getAppData().email : null);
 
+      const sys = window.getSystemConfig();
+      const referBonusRate = Number(sys.referRate !== undefined ? sys.referRate : 30);
+
       if (targetEmail && window.fetchAndUpdateTargetUserRTDB) {
         await window.fetchAndUpdateTargetUserRTDB(targetEmail, (u) => {
           const uIdx = (u.taskHistory || []).findIndex((t, i) => {
@@ -2718,6 +3173,25 @@
               });
               if (task.type === 'Gmail Sell') {
                 u.approvedGmails = Number(u.approvedGmails || 0) + 1;
+                // Feature 12: Trigger referral bonus automatically when referred user hits 10 approved Gmails
+                if (u.approvedGmails === 10 && u.referredBy && !u.referralBonusPaid) {
+                  u.referralBonusPaid = true;
+                  const referrer = sys.registeredUsers.find(ru => String(ru.refCode || '').toUpperCase() === String(u.referredBy).toUpperCase());
+                  if (referrer && referrer.email) {
+                    const refEmail = String(referrer.email).toLowerCase().trim();
+                    window.fetchAndUpdateTargetUserRTDB(refEmail, (refU) => {
+                      refU.totalRefer = Number(refU.totalRefer || 0) + 1;
+                      refU.verifiedRefer20Days = Number(refU.verifiedRefer20Days || 0) + 1;
+                      refU.refIncome = Number(refU.refIncome || 0) + referBonusRate;
+                      refU.balance = Number(refU.balance || 0) + referBonusRate;
+                      refU.incomeHistory.unshift({
+                        title: `Referral Bonus (${u.name})`,
+                        amount: referBonusRate,
+                        date: new Date().toLocaleDateString('bn-BD')
+                      });
+                    });
+                  }
+                }
               }
             }
           }
@@ -2725,7 +3199,6 @@
       }
 
       if (newStatus === 'Approved' && matchedTask && matchedTask.userEmail) {
-        const sys = window.getSystemConfig();
         const rIdx = sys.registeredUsers.findIndex(ru => String(ru.email || '').toLowerCase().trim() === String(matchedTask.userEmail).toLowerCase().trim());
         if (rIdx !== -1) {
           sys.registeredUsers[rIdx].balance = Number(sys.registeredUsers[rIdx].balance || 0) + Number(matchedTask.rate || 0);
@@ -2746,24 +3219,40 @@
       return w.wId || `w_${w.userEmail || ''}_${w.number || ''}_${w.amount || ''}_${w.date || ''}_${i}`;
     }
 
+    // Feature 7: Instant status update to Approved on admin approval
     async function adminApproveWithdrawByKey(wKey) {
       const user = window.getAppData();
+      let matchedEmail = null;
+
       cloudWithdrawsCache = cloudWithdrawsCache.map((w, i) => {
         if (findWithdrawKey(w, i) === wKey) {
+          matchedEmail = w.userEmail;
           return { ...w, status: 'Approved' };
         }
         return w;
       });
       if (window.syncAllWithdrawsToRTDB) await window.syncAllWithdrawsToRTDB(cloudWithdrawsCache);
 
+      if (matchedEmail && window.fetchAndUpdateTargetUserRTDB) {
+        await window.fetchAndUpdateTargetUserRTDB(matchedEmail, (u) => {
+          (u.withdrawHistory || []).forEach((w, i) => {
+            if (findWithdrawKey({ ...w, userEmail: w.userEmail || u.email }, i) === wKey || w.wId === wKey) {
+              w.status = 'Approved';
+            }
+          });
+        });
+      }
+
       if (user && Array.isArray(user.withdrawHistory)) {
         const idx = user.withdrawHistory.findIndex((w, i) => findWithdrawKey({ ...w, userEmail: w.userEmail || user.email }, i) === wKey);
         if (idx !== -1) {
           user.withdrawHistory[idx].status = 'Approved';
-          saveAppData(user, false);
+          localStorage.setItem('bd_earning_user_v5', JSON.stringify(user));
+          if (window.syncUserToRTDB) await window.syncUserToRTDB(user);
         }
       }
-      alert('উইথড্র রিকোয়েস্ট Approved করা হয়েছে!');
+      refreshUI();
+      alert('উইথড্র রিকোয়েস্ট সাথে সাথে Approved করা হয়েছে!');
       renderAdminPanel();
     }
 
@@ -2799,6 +3288,16 @@
       sys.runningNotice = val;
       saveSystemConfig(sys);
       alert('চলমান নোটিশ আপডেট হয়েছে!');
+    }
+
+    // Feature 12: Admin can increase or decrease refer bonus rate anytime
+    function adminSaveReferRate() {
+      const rateVal = parseFloat(document.getElementById('adm-refer-rate-input').value);
+      if (isNaN(rateVal) || rateVal < 0) return alert('সঠিক রেফার বোনাস রেট দিন!');
+      const sys = window.getSystemConfig();
+      sys.referRate = rateVal;
+      saveSystemConfig(sys);
+      alert(`রেফার বোনাস রেট ৳${rateVal.toFixed(2)} নির্ধারণ করা হয়েছে!`);
     }
 
     function adminSaveAllProjectSettings() {
@@ -2849,7 +3348,7 @@
       const sys = window.getSystemConfig();
       sys.customTasks.push({
         id: 'ct_' + Date.now(),
-        name, rate, pass, notice, video, enabled: true
+        name, rate, pass, notice, video, videoFile: '', enabled: true
       });
       saveSystemConfig(sys);
       document.getElementById('adm-new-task-name').value = '';
@@ -2944,6 +3443,41 @@
       alert('টেলিগ্রাম ও রেফারেল লিংক আপডেট হয়েছে!');
     }
 
+    // Feature 4 & 9: Tutorial video upload, link save, update & clear
+    function handleTutorialVideoFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const sys = window.getSystemConfig();
+        sys.tutorialConfig = sys.tutorialConfig || { title: 'Training Tutorial', video: '', videoFile: '' };
+        sys.tutorialConfig.videoFile = ev.target.result;
+        saveSystemConfig(sys);
+        alert('টিউটোরিয়াল ভিডিও ফাইল সেট হয়েছে!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function adminSaveTutorialVideo() {
+      const sys = window.getSystemConfig();
+      const titleVal = (document.getElementById('adm-tutorial-title').value || 'Training Tutorial').trim();
+      const urlVal = (document.getElementById('adm-tutorial-video-url').value || '').trim();
+      sys.tutorialConfig = {
+        ...(sys.tutorialConfig || {}),
+        title: titleVal,
+        video: urlVal
+      };
+      saveSystemConfig(sys);
+      alert('Training Tutorials ভিডিও সেভ/আপডেট হয়েছে!');
+    }
+
+    function adminClearTutorialVideo() {
+      const sys = window.getSystemConfig();
+      sys.tutorialConfig = { title: 'Training Tutorial', video: '', videoFile: '' };
+      saveSystemConfig(sys);
+      alert('Training Tutorials ভিডিও সরিয়ে ফেলা হয়েছে!');
+    }
+
     function ceoCreateAdmin() {
       const sys = window.getSystemConfig();
       if (!sys.admins[currentAdminIndex].isCEO) return;
@@ -3006,39 +3540,37 @@
       alert(`${sys.admins[idx].name}-কে অ্যাডমিন প্যানেল থেকে বের করে দেওয়া হয়েছে!`);
     }
 
-    function handleAdminSupportVideoFile(e) {
+    function handleAdminReplyPhoto(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(ev) { tempSupportVideoData = ev.target.result; };
+      reader.onload = function(ev) { tempAdminReplyPhotoData = ev.target.result; };
       reader.readAsDataURL(file);
     }
 
     async function adminSendSupportReply() {
       const txt = document.getElementById('adm-reply-input').value.trim();
-      const vUrl = document.getElementById('adm-reply-video-url').value.trim();
-      const videoSrc = tempSupportVideoData || vUrl || '';
-      if (!txt && !videoSrc) return alert('মেসেজ বা ভিডিও দিন!');
+      const photoSrc = tempAdminReplyPhotoData || '';
+      if (!txt && !photoSrc) return alert('মেসেজ বা ফটো দিন!');
 
       const selEmail = selectedAdminChatEmail || document.getElementById('admin-chat-user-select').value || (window.getAppData() ? window.getAppData().email : null);
       if (!selEmail) return alert('কোনো ইউজার নির্বাচন করা হয়নি।');
 
       if (window.fetchAndUpdateTargetUserRTDB) {
         await window.fetchAndUpdateTargetUserRTDB(selEmail, (u) => {
-          u.supportMessages.push({ sender: 'admin', text: txt, video: videoSrc, time: Date.now() });
+          u.supportMessages.push({ sender: 'admin', text: txt, photo: photoSrc, audio: '', time: Date.now() });
         });
       } else {
         const user = window.getAppData();
         if (user) {
-          user.supportMessages.push({ sender: 'admin', text: txt, video: videoSrc, time: Date.now() });
+          user.supportMessages.push({ sender: 'admin', text: txt, photo: photoSrc, audio: '', time: Date.now() });
           saveAppData(user, false);
         }
       }
 
-      tempSupportVideoData = null;
+      tempAdminReplyPhotoData = null;
       document.getElementById('adm-reply-input').value = '';
-      document.getElementById('adm-reply-video-url').value = '';
-      document.getElementById('adm-reply-video-file').value = '';
+      document.getElementById('adm-reply-photo-file').value = '';
       renderAdminPanel();
     }
 
@@ -3080,6 +3612,7 @@
         email,
         password,
         referredBy: usedRefCode,
+        referralBonusPaid: false,
         avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
         balance: 0.00,
         refCode,
@@ -3125,6 +3658,7 @@
           email: regUser.email,
           password: regUser.password,
           referredBy: regUser.referredBy || '',
+          referralBonusPaid: false,
           avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(regUser.name)}`,
           balance: regUser.balance || 0.00,
           refCode: 'BDE' + Math.floor(1000 + Math.random() * 9000),
@@ -3237,7 +3771,7 @@
       document.getElementById('drawer-backdrop').classList.toggle('open', open);
     }
 
-    // 7. Live Timers
+    // 7. Live Timers + Feature 15 Target Timer Auto-Restart
     setInterval(() => {
       const now = Date.now();
       const diff = Math.max(0, now - SITE_START_DATE);
@@ -3255,7 +3789,15 @@
       const sys = window.getSystemConfig();
       if (user && user.targetStartTime) {
         const targetMs = (sys.targetConfig.days || 20) * 24 * 60 * 60 * 1000;
-        const rem = Math.max(0, (user.targetStartTime + targetMs) - now);
+        const endTime = Number(user.targetStartTime) + targetMs;
+        if (now >= endTime) {
+          // Feature 15: Restart target timer automatically once expired
+          user.targetStartTime = now;
+          user.verifiedRefer20Days = 0;
+          localStorage.setItem('bd_earning_user_v5', JSON.stringify(user));
+          if (window.syncUserToRTDB) window.syncUserToRTDB(user);
+        }
+        const rem = Math.max(0, (Number(user.targetStartTime) + targetMs) - now);
         const tDays = Math.floor(rem / (1000 * 60 * 60 * 24));
         const tHours = Math.floor((rem / (1000 * 60 * 60)) % 24);
         const tMins = Math.floor((rem / (1000 * 60)) % 60);
@@ -3350,7 +3892,7 @@
       document.getElementById(panelId).classList.toggle('open');
     }
 
-    // 9. Gift Code & Target Bonus
+    // 9. Gift Code & Target Bonus (Feature 11: Instant bonus credit on target completion)
     function redeemGiftCode() {
       if (window.checkAndEnforceBanStatus && window.checkAndEnforceBanStatus()) {
         return alert('⛔ আপনার আইডিটি ব্যান করা হয়েছে!');
@@ -3395,14 +3937,17 @@
       const user = window.getAppData();
       const sys = window.getSystemConfig();
       if (!user) return;
-      if (user.verifiedRefer20Days >= sys.targetConfig.goal) {
-        user.balance += Number(sys.targetConfig.bonus);
-        user.incomeHistory.unshift({ title: 'Target Bonus', amount: Number(sys.targetConfig.bonus), date: new Date().toLocaleDateString('bn-BD') });
+      const goal = Number(sys.targetConfig.goal || 20);
+      const bonusAmt = Number(sys.targetConfig.bonus || 200);
+      if (Number(user.verifiedRefer20Days || 0) >= goal) {
+        user.balance = Number(user.balance || 0) + bonusAmt;
+        user.incomeHistory.unshift({ title: 'Target Bonus', amount: bonusAmt, date: new Date().toLocaleDateString('bn-BD') });
         user.verifiedRefer20Days = 0;
+        user.targetStartTime = Date.now();
         saveAppData(user, true);
-        alert(`অভিনন্দন! আপনি ৳${sys.targetConfig.bonus} টার্গেট বোনাস পেয়েছেন!`);
+        alert(`অভিনন্দন! আপনার অ্যাকাউন্টে সাথে সাথে ৳${bonusAmt.toFixed(2)} টার্গেট বোনাস যুক্ত হয়েছে!`);
       } else {
-        alert(`টার্গেট পূর্ণ হয়নি (${user.verifiedRefer20Days} / ${sys.targetConfig.goal})।`);
+        alert(`টার্গেট পূর্ণ হয়নি (${user.verifiedRefer20Days || 0} / ${goal})।`);
       }
     }
 
@@ -3508,6 +4053,15 @@
       alert(`✅ আপনার ৳${amount} উইথড্র রিকোয়েস্ট সফলভাবে কনফার্ম ও পাঠানো হয়েছে!`);
     }
 
+    function toggleSeparateWithdrawList() {
+      separateWithdrawListOpen = !separateWithdrawListOpen;
+      const card = document.getElementById('separate-withdraw-history-card');
+      if (card) {
+        card.style.display = separateWithdrawListOpen ? 'block' : 'none';
+      }
+      refreshUI();
+    }
+
     function showWalletTab(tab) {
       const histArea = document.getElementById('wallet-history-area');
       const user = window.getAppData();
@@ -3538,35 +4092,126 @@
       }
     }
 
-    // 12. Admin Support with Video
-    function handleUserSupportVideo(e) {
+    // 12. Admin Support with Photo, Voice & Fullscreen (No video upload for user)
+    function handleUserSupportPhoto(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(ev) { tempSupportVideoData = ev.target.result; };
+      reader.onload = function(ev) {
+        tempSupportPhotoData = ev.target.result;
+        const st = document.getElementById('support-attachment-status');
+        if (st) st.innerText = `ফটো যুক্ত হয়েছে: ${file.name}`;
+      };
       reader.readAsDataURL(file);
     }
 
+    async function toggleVoiceRecording() {
+      const btn1 = document.getElementById('voice-record-btn');
+      const btn2 = document.getElementById('fs-voice-btn');
+      const st = document.getElementById('support-attachment-status');
+
+      if (!isRecordingVoice) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return alert('এই ডিভাইসে ভয়েস রেকর্ডিং সমর্থিত নয়।');
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recordedAudioChunks = [];
+          mediaRecorderInstance = new MediaRecorder(stream);
+          mediaRecorderInstance.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) recordedAudioChunks.push(ev.data);
+          };
+          mediaRecorderInstance.onstop = () => {
+            const blob = new Blob(recordedAudioChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              tempSupportVoiceData = reader.result;
+              if (st) st.innerText = 'ভয়েস রেকর্ড প্রস্তুত ✓';
+            };
+            reader.readAsDataURL(blob);
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorderInstance.start();
+          isRecordingVoice = true;
+          if (btn1) btn1.style.background = '#e03131';
+          if (btn2) btn2.style.background = '#e03131';
+          if (st) st.innerText = 'ভয়েস রেকর্ড চলছে... (আবার চাপলে থামবে)';
+        } catch (err) {
+          alert('মাইক্রোফোন অনুমতি দেওয়া হয়নি!');
+        }
+      } else {
+        isRecordingVoice = false;
+        if (btn1) btn1.style.background = '#3b5bdb';
+        if (btn2) btn2.style.background = '#3b5bdb';
+        if (mediaRecorderInstance && mediaRecorderInstance.state !== 'inactive') {
+          mediaRecorderInstance.stop();
+        }
+      }
+    }
+
+    function toggleFullscreenSupportChat(enable) {
+      const box = document.getElementById('support-chat-box');
+      if (!box) return;
+      if (enable) {
+        box.classList.add('fullscreen-chat');
+        box.scrollTop = box.scrollHeight;
+      } else {
+        box.classList.remove('fullscreen-chat');
+      }
+    }
+
     function sendSupportMsg(e) {
-      e.preventDefault();
+      if (e) e.preventDefault();
       if (window.checkAndEnforceBanStatus && window.checkAndEnforceBanStatus()) {
         return alert('⛔ আপনার আইডিটি ব্যান করা হয়েছে!');
       }
       const input = document.getElementById('support-input');
-      const text = input.value.trim();
-      if (!text && !tempSupportVideoData) return alert('মেসেজ বা ভিডিও লিখুন!');
+      const fsInput = document.getElementById('fs-support-input');
+      const text = ((fsInput && fsInput.value.trim()) || (input && input.value.trim()) || '').trim();
+
+      if (!text && !tempSupportPhotoData && !tempSupportVoiceData) {
+        return alert('মেসেজ, ফটো বা ভয়েস দিন!');
+      }
 
       const user = window.getAppData();
       if (!user) return alert('আগে লগইন করুন।');
       user.supportMessages = user.supportMessages || [];
-      user.supportMessages.push({ sender: 'user', text, video: tempSupportVideoData || '', time: Date.now() });
-      tempSupportVideoData = null;
-      input.value = '';
-      document.getElementById('user-support-video').value = '';
+      user.supportMessages.push({
+        sender: 'user',
+        text,
+        photo: tempSupportPhotoData || '',
+        audio: tempSupportVoiceData || '',
+        time: Date.now()
+      });
+
+      tempSupportPhotoData = null;
+      tempSupportVoiceData = null;
+      if (input) input.value = '';
+      if (fsInput) fsInput.value = '';
+      const photoEl = document.getElementById('user-support-photo');
+      if (photoEl) photoEl.value = '';
+      const st = document.getElementById('support-attachment-status');
+      if (st) st.innerText = '';
+
       saveAppData(user, false);
     }
 
-    // 13. Team & Profile Settings
+    // Feature 9: Toggle Training Tutorial Video Player
+    function toggleTutorialPlayer() {
+      const sys = window.getSystemConfig();
+      const tut = sys.tutorialConfig || {};
+      const hasVideo = !!(tut.videoFile || tut.video);
+      if (!hasVideo) {
+        return alert('ভিডিও টিউটোরিয়াল শীঘ্রই আসছে...');
+      }
+      tutorialPlayerOpen = !tutorialPlayerOpen;
+      const area = document.getElementById('tutorial-player-area');
+      if (area) {
+        area.style.display = tutorialPlayerOpen ? 'block' : 'none';
+      }
+    }
+
+    // 13. Team & Profile Settings (Feature 16)
     function viewLevelMembers(lvl) {
       document.getElementById('level-members-box').innerHTML =
         `<div style="padding:10px; background:#f1f5f9; border-radius:10px; text-align:center;">Level ${lvl}-এ এখনো কোনো রেফারেল মেম্বার যুক্ত হয়নি।</div>`;
@@ -3593,7 +4238,9 @@
       const newPass = document.getElementById('set-new-pass').value;
 
       if (newName) user.name = newName;
-      if (tempAvatarData) user.avatar = tempAvatarData;
+      if (tempAvatarData) {
+        user.avatar = tempAvatarData;
+      }
 
       if (newPass) {
         if (oldPass !== user.password) return alert('বর্তমান পাসওয়ার্ড সঠিক নয়!');
@@ -3601,27 +4248,61 @@
       }
 
       saveAppData(user, false);
+      tempAvatarData = null;
       document.getElementById('set-old-pass').value = '';
       document.getElementById('set-new-pass').value = '';
-      alert('প্রোফাইল সেটিংস সফলভাবে আপডেট হয়েছে!');
+      alert('প্রোফাইল সেটিংস ও ছবি সফলভাবে আপডেট হয়েছে!');
     }
 
-    // 14. Refresh UI & Task Renders
-    function renderVideoBlock(container, cfg) {
-      if (!container) return;
+    // 14. Refresh UI & Task Renders (Feature 3 & 4: Project video banner + player toggle)
+    function toggleProjectVideoView(prefix) {
+      projectVideoOpenState[prefix] = !projectVideoOpenState[prefix];
+      const box = document.getElementById(`video-${prefix}-view`);
+      const chev = document.getElementById(`chevron-${prefix}-video`);
+      if (box) {
+        box.style.display = projectVideoOpenState[prefix] ? 'block' : 'none';
+      }
+      if (chev) {
+        chev.className = projectVideoOpenState[prefix] ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
+      }
+    }
+
+    function toggleCustomVideoView() {
+      customVideoOpenState = !customVideoOpenState;
+      const box = document.getElementById('custom-task-video');
+      const chev = document.getElementById('chevron-custom-video');
+      if (box) {
+        box.style.display = customVideoOpenState ? 'block' : 'none';
+      }
+      if (chev) {
+        chev.className = customVideoOpenState ? 'fa-solid fa-chevron-up' : 'fa-solid fa-chevron-down';
+      }
+    }
+
+    function renderProjectVideoBannerAndPlayer(prefix, cfg, isOpen) {
+      const banner = document.getElementById(`banner-${prefix}-video`);
+      const playerBox = document.getElementById(`video-${prefix}-view`);
       const hasFile = !!cfg.videoFile;
       const hasUrl = !!cfg.video;
+
       if (!hasFile && !hasUrl) {
-        container.style.display = 'none';
-        container.innerHTML = '';
+        if (banner) banner.style.display = 'none';
+        if (playerBox) {
+          playerBox.style.display = 'none';
+          playerBox.innerHTML = '';
+        }
         return;
       }
-      container.style.display = 'block';
-      container.innerHTML = `
-        <div style="font-size:11.5px; color:#94a3b8;">🎬 কাজের ভিডিও নির্দেশনা:</div>
-        ${hasFile ? `<video src="${cfg.videoFile}" controls></video>` : ''}
-        ${hasUrl ? `<a href="${cfg.video}" target="_blank" class="task-video-link"><i class="fa-solid fa-play-circle"></i> ${cfg.video}</a>` : ''}
-      `;
+
+      if (banner) banner.style.display = 'flex';
+      if (playerBox) {
+        playerBox.style.display = isOpen ? 'block' : 'none';
+        playerBox.innerHTML = `
+          <div style="font-size:11.5px; color:#94a3b8;">🎬 কাজের ভিডিও নির্দেশনা:</div>
+          ${hasFile ? `<video src="${cfg.videoFile}" controls></video>` : ''}
+          ${hasUrl ? `<a href="${cfg.video}" target="_blank" class="task-video-link"><i class="fa-solid fa-play-circle"></i> ${cfg.video}</a>` : ''}
+        `;
+      }
     }
 
     function applyProjectMeta(prefix, cfg) {
@@ -3641,7 +4322,7 @@
         }
       }
 
-      renderVideoBlock(document.getElementById(`video-${prefix}-view`), cfg);
+      renderProjectVideoBannerAndPlayer(prefix, cfg, !!projectVideoOpenState[prefix]);
 
       const closedBanner = document.getElementById(`closed-${prefix}-view`);
       const formWrap = document.getElementById(`form-wrap-${prefix}`);
@@ -3690,7 +4371,26 @@
         const cNotice = document.getElementById('custom-task-notice');
         if (ct.notice) { cNotice.style.display = 'block'; cNotice.innerHTML = `📢 <b>নোটিশ:</b> ${ct.notice}`; }
         else cNotice.style.display = 'none';
-        renderVideoBlock(document.getElementById('custom-task-video'), ct);
+
+        const cBanner = document.getElementById('banner-custom-video');
+        const cVideoBox = document.getElementById('custom-task-video');
+        const hasCFile = !!ct.videoFile;
+        const hasCUrl = !!ct.video;
+        if (!hasCFile && !hasCUrl) {
+          if (cBanner) cBanner.style.display = 'none';
+          if (cVideoBox) { cVideoBox.style.display = 'none'; cVideoBox.innerHTML = ''; }
+        } else {
+          if (cBanner) cBanner.style.display = 'flex';
+          if (cVideoBox) {
+            cVideoBox.style.display = customVideoOpenState ? 'block' : 'none';
+            cVideoBox.innerHTML = `
+              <div style="font-size:11.5px; color:#94a3b8;">🎬 কাজের ভিডিও নির্দেশনা:</div>
+              ${hasCFile ? `<video src="${ct.videoFile}" controls></video>` : ''}
+              ${hasCUrl ? `<a href="${ct.video}" target="_blank" class="task-video-link"><i class="fa-solid fa-play-circle"></i> ${ct.video}</a>` : ''}
+            `;
+          }
+        }
+
         document.getElementById('custom-task-closed').style.display = ct.enabled ? 'none' : 'block';
         document.getElementById('custom-task-form-wrap').style.display = ct.enabled ? 'block' : 'none';
         renderList(user.taskHistory.filter(t => t.type === ct.name), 'panel-custom-hist', 'custom-hist-count');
@@ -3702,148 +4402,212 @@
       const sys = window.getSystemConfig();
       if (!user) return;
 
+      updateAdminEntryTriggerVisual();
+
       const runNoticeEl = document.getElementById('home-running-notice-text');
-      if (runNoticeEl && sys.runningNotice && runNoticeEl.innerText !== sys.runningNotice) {
-        runNoticeEl.innerText = sys.runningNotice;
+      if (runNoticeEl) {
+        runNoticeEl.innerText = sys.runningNotice || 'লাইভ ক্লাসে গিফট কোড বোনাস দেওয়া হয় • প্রতিদিন নিয়মিত কাজ করে ইনকাম করুন • উইথড্র ১০০ থেকে ১০০০ টাকা (চার্জ ১০ টাকা)।';
       }
 
-      const customGrid = document.getElementById('custom-projects-grid');
-      customGrid.innerHTML = (sys.customTasks || []).map(ct => `
-        <div class="project-item" onclick="navigateTo('custom-task', '${ct.id}')">
-          <div class="project-icon-box" style="color:#7048e8;"><i class="fa-solid fa-star"></i></div>
-          <span class="project-name">${ct.name}</span>
-        </div>
-      `).join('');
-
-      applyProjectMeta('fb', sys.projects.fb);
-      applyProjectMeta('gmail', sys.projects.gmail);
-      applyProjectMeta('insta', sys.projects.insta);
-
-      const mathRateEl = document.getElementById('user-rate-math');
-      if (mathRateEl) mathRateEl.innerText = Number(sys.projects.math.rate).toFixed(2);
-      const mathNoticeEl = document.getElementById('notice-math-view');
-      if (mathNoticeEl) {
-        if (sys.projects.math.notice) {
-          mathNoticeEl.style.display = 'block';
-          mathNoticeEl.innerHTML = `📢 <b>নোটিশ:</b> ${sys.projects.math.notice}`;
-        } else mathNoticeEl.style.display = 'none';
-      }
-      renderVideoBlock(document.getElementById('video-math-view'), sys.projects.math);
-      const mathClosed = document.getElementById('closed-math-view');
-      if (mathClosed) mathClosed.style.display = sys.projects.math.enabled ? 'none' : 'block';
-
-      const tgHref = sys.telegramLink || 'https://t.me/BangladeshEarningOfficial';
-      document.getElementById('drawer-telegram-link').href = tgHref;
-      const supportTgEl = document.getElementById('support-telegram-link');
-      if (supportTgEl) supportTgEl.href = tgHref;
-      const welcomeTgEl = document.getElementById('welcome-popup-tg-link');
-      if (welcomeTgEl) welcomeTgEl.href = tgHref;
-
-      document.getElementById('header-username').innerText = user.name;
+      document.getElementById('header-username').innerText = user.name.toUpperCase();
+      document.getElementById('header-balance').innerText = Number(user.balance).toFixed(2);
+      document.getElementById('wallet-page-balance').innerText = Number(user.balance).toFixed(2);
       document.getElementById('header-avatar').src = user.avatar;
-      document.getElementById('header-balance').innerText = Number(user.balance || 0).toFixed(2);
-      document.getElementById('wallet-page-balance').innerText = Number(user.balance || 0).toFixed(2);
+      document.getElementById('settings-avatar-preview').src = user.avatar;
 
-      document.getElementById('ref-total-count').innerText = user.totalRefer;
-      document.getElementById('ref-income-total').innerText = Number(user.refIncome || 0).toFixed(2);
-      document.getElementById('user-ref-link').innerText = formatReferralLink(sys.refBaseLink, user.refCode);
-      document.getElementById('team-total-size').innerText = user.totalRefer;
-      document.getElementById('lvl1-count').innerText = user.totalRefer;
-
-      const tGoal = sys.targetConfig.goal || 20;
-      document.getElementById('target-days-label').innerText = sys.targetConfig.days || 20;
-      document.getElementById('target-goal-label').innerText = tGoal;
-      document.getElementById('target-goal-badge').innerText = tGoal;
-      document.getElementById('target-bonus-label').innerText = sys.targetConfig.bonus || 200;
-
-      const pct = Math.min(100, Math.round((user.verifiedRefer20Days / tGoal) * 100));
-      document.getElementById('target-progress-bar').style.width = pct + '%';
-      document.getElementById('target-percent').innerText = `Progress: ${pct}%`;
-      document.getElementById('target-count-text').innerText = `${user.verifiedRefer20Days} / ${tGoal}`;
-
-      document.getElementById('leaderboard-top-card').innerHTML = `
-        <img src="${user.avatar}" style="width:76px; height:76px; border-radius:50%; border:3px solid #fcc419; object-fit:cover; margin-bottom:8px;">
-        <h3 style="font-size:19px; font-weight:700; color:#1c7ed6;">${user.name}</h3>
-        <div style="margin-top:8px; font-size:14px; font-weight:600; color:#334155;">
-          <div>👥 Referrals: ${user.totalRefer}</div>
-          <div>✅ Verified Referrals: ${user.verifiedRefer20Days}</div>
-        </div>
-      `;
-      document.getElementById('leaderboard-list').innerHTML = `
-        <div class="history-item">
-          <span><b>${user.name}</b></span>
-          <span style="color:#1c7ed6; font-weight:700;">${user.totalRefer} Referrals</span>
-        </div>
-      `;
-
-      if (user.giftHistory && user.giftHistory.length) {
-        document.getElementById('gift-history-list').innerHTML = user.giftHistory.map(g => `
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; padding:8px 0; border-bottom:1px solid #f1f5f9;">
-            <span style="text-align:left; font-weight:600;">${g.code}</span>
-            <span>৳${g.amount}</span>
-            <span style="text-align:right; color:#0ca678; font-weight:600;">${g.status}</span>
-          </div>
-        `).join('');
+      // Feature 8: Separate Withdrawal History Count & Approved Items
+      const allWForUser = [
+        ...(user.withdrawHistory || []),
+        ...cloudWithdrawsCache.filter(w => String(w.userEmail || '').toLowerCase() === user.email)
+      ];
+      const uniqueWMap = new Map();
+      allWForUser.forEach((w, idx) => {
+        const k = w.wId || `w_${w.number}_${w.amount}_${w.date}_${idx}`;
+        if (!uniqueWMap.has(k)) uniqueWMap.set(k, w);
+      });
+      const mergedUserWithdraws = Array.from(uniqueWMap.values());
+      const approvedWithdraws = mergedUserWithdraws.filter(w => w.status === 'Approved');
+      const sepCountEl = document.getElementById('separate-approved-withdraw-count');
+      if (sepCountEl) {
+        sepCountEl.innerText = String(approvedWithdraws.length);
       }
-
-      document.getElementById('approved-gmail-count').innerText = user.approvedGmails || 0;
-      const isMathUnlocked =
-        sys.projects.math.enabled &&
-        (user.approvedGmails || 0) >= 10 &&
-        (!user.mathUnlockedAt || (Date.now() - Number(user.mathUnlockedAt) < MATH_UNLOCK_DURATION_MS));
-
-      if (isMathUnlocked) {
-        if (!user.mathUnlockedAt) {
-          user.mathUnlockedAt = Date.now();
-          localStorage.setItem('bd_earning_user_v5', JSON.stringify(user));
-          if (window.syncUserToRTDB) window.syncUserToRTDB(user);
-        }
-        document.getElementById('math-lock-view').style.display = 'none';
-        document.getElementById('math-play-view').style.display = 'block';
-
-        const remDays = Math.max(1, Math.ceil((Number(user.mathUnlockedAt) + MATH_UNLOCK_DURATION_MS - Date.now()) / (1000 * 60 * 60 * 24)));
-        const todayKey = getTodayKey();
-        const doneToday = user.lastMathSolvedDate === todayKey;
-        const badgeEl = document.getElementById('math-daily-quota-badge');
-        const submitBtn = document.getElementById('submit-math-btn');
-        const ansInput = document.getElementById('math-answer');
-        const dailyMsgEl = document.getElementById('math-daily-msg');
-
-        if (doneToday) {
-          badgeEl.innerText = `✅ আনলকড (${toBanglaNumber(remDays)} দিন বাকি) • আজকের ১/১ সম্পন্ন`;
-          badgeEl.style.color = '#15803d';
-          submitBtn.disabled = true;
-          ansInput.disabled = true;
-          dailyMsgEl.style.color = '#15803d';
-          dailyMsgEl.innerText = 'আজকের ১টি অংক সম্পন্ন হয়েছে। আগামীকাল নতুন ১টি অংক করতে পারবেন।';
+      const sepListBody = document.getElementById('separate-withdraw-list-body');
+      if (sepListBody) {
+        if (!approvedWithdraws.length) {
+          sepListBody.innerHTML = '<div style="text-align:center; color:#64748b; font-size:12.5px; padding:8px;">কোনো Approved উইথড্র নেই (0)।</div>';
         } else {
-          badgeEl.innerText = `✅ আনলকড (${toBanglaNumber(remDays)} দিন বাকি) • আজকের বাকি ১টি`;
-          badgeEl.style.color = '#0ca678';
-          submitBtn.disabled = false;
-          ansInput.disabled = false;
-          dailyMsgEl.style.color = '#475569';
-          dailyMsgEl.innerText = `আনলক হওয়ার পর ১০ দিন পর্যন্ত অংক করতে পারবেন (বাকি ${toBanglaNumber(remDays)} দিন)।`;
-        }
-      } else {
-        document.getElementById('math-lock-view').style.display = 'block';
-        document.getElementById('math-play-view').style.display = 'none';
-      }
-
-      const chatBox = document.getElementById('support-chat-box');
-      if (user.supportMessages && user.supportMessages.length) {
-        chatBox.innerHTML = `<div class="msg msg-admin">আসসালামু আলাইকুম! BANGLADESH EARNING সাপোর্টে আপনাকে স্বাগতম। কীভাবে সাহায্য করতে পারি?</div>` +
-          user.supportMessages.map(m => `
-            <div class="msg ${m.sender === 'user' ? 'msg-user' : 'msg-admin'}">
-              ${m.text ? `<div>${m.text}</div>` : ''}
-              ${m.video ? `<video src="${m.video}" controls></video>` : ''}
+          sepListBody.innerHTML = approvedWithdraws.map(w => `
+            <div class="history-item">
+              <div><b>৳${w.amount}</b> (${w.method} - ${w.number})<br><small style="color:#64748b;">${w.date}</small></div>
+              <span class="status-badge status-approved">Approved</span>
             </div>
           `).join('');
-        chatBox.scrollTop = chatBox.scrollHeight;
+        }
+      }
+
+      // Feature 12: Dynamic referral bonus rate
+      const currentRefRate = Number(sys.referRate !== undefined ? sys.referRate : 30);
+      const refRateDisp = document.getElementById('user-refer-rate-display');
+      if (refRateDisp) refRateDisp.innerText = toBanglaNumber(currentRefRate);
+      const refRuleText = document.getElementById('ref-rule-rate-text');
+      if (refRuleText) refRuleText.innerText = `${toBanglaNumber(currentRefRate)} টাকা`;
+
+      document.getElementById('ref-total-count').innerText = user.totalRefer;
+      document.getElementById('ref-income-total').innerText = Number(user.refIncome).toFixed(2);
+      document.getElementById('user-ref-link').innerText = formatReferralLink(sys.refBaseLink, user.refCode);
+      document.getElementById('drawer-telegram-link').href = sys.telegramLink;
+      const supTgLink = document.getElementById('support-telegram-link');
+      if (supTgLink) supTgLink.href = sys.telegramLink;
+      const popTgLink = document.getElementById('welcome-popup-tg-link');
+      if (popTgLink) popTgLink.href = sys.telegramLink;
+
+      // Feature 9: Training Tutorials Status & Video Player
+      const tut = sys.tutorialConfig || {};
+      const hasTutVideo = !!(tut.videoFile || tut.video);
+      const tutStatusEl = document.getElementById('tutorial-status-text');
+      const tutBtnLabelEl = document.getElementById('tutorial-btn-label');
+      const tutPlayerArea = document.getElementById('tutorial-player-area');
+      if (tutStatusEl) {
+        tutStatusEl.innerText = hasTutVideo
+          ? (tut.title || 'Training Tutorial ভিডিও প্রস্তুত রয়েছে')
+          : 'ভিডিও টিউটোরিয়াল শীঘ্রই আসছে...';
+      }
+      if (tutBtnLabelEl) {
+        tutBtnLabelEl.innerText = hasTutVideo ? (tut.title || 'টিউটোরিয়াল ভিডিও দেখুন') : 'ভিডিও টিউটোরিয়াল শীঘ্রই আসছে...';
+      }
+      if (tutPlayerArea) {
+        if (hasTutVideo) {
+          tutPlayerArea.style.display = tutorialPlayerOpen ? 'block' : 'none';
+          tutPlayerArea.innerHTML = `
+            <div style="font-size:12.5px; font-weight:700; color:#38bdf8; margin-bottom:6px;">${tut.title || 'Training Tutorial'}</div>
+            ${tut.videoFile ? `<video src="${tut.videoFile}" controls></video>` : ''}
+            ${tut.video ? `<a href="${tut.video}" target="_blank" class="task-video-link"><i class="fa-solid fa-play-circle"></i> ${tut.video}</a>` : ''}
+          `;
+        } else {
+          tutorialPlayerOpen = false;
+          tutPlayerArea.style.display = 'none';
+          tutPlayerArea.innerHTML = '';
+        }
       }
 
       document.getElementById('set-fullname').value = user.name;
       document.getElementById('set-email').value = user.email;
-      document.getElementById('settings-avatar-preview').src = user.avatar;
+
+      applyProjectMeta('fb', sys.projects.fb);
+      applyProjectMeta('gmail', sys.projects.gmail);
+      applyProjectMeta('insta', sys.projects.insta);
+      applyProjectMeta('math', sys.projects.math);
+
+      const customGrid = document.getElementById('custom-projects-grid');
+      const colors = ['#7048e8', '#0ca678', '#e67700', '#1c7ed6'];
+      customGrid.innerHTML = (sys.customTasks || []).map((ct, i) => `
+        <div class="project-item" onclick="navigateTo('custom-task', '${ct.id}')">
+          <div class="project-icon-box" style="color:${colors[i % colors.length]};"><i class="fa-solid fa-bolt"></i></div>
+          <span class="project-name">${ct.name}</span>
+        </div>
+      `).join('');
+
+      const goal = Number(sys.targetConfig.goal || 20);
+      const bonus = Number(sys.targetConfig.bonus || 200);
+      const days = Number(sys.targetConfig.days || 20);
+      const ver = Number(user.verifiedRefer20Days || 0);
+      const pct = Math.min(100, Math.round((ver / goal) * 100));
+      document.getElementById('target-days-label').innerText = toBanglaNumber(days);
+      document.getElementById('target-goal-label').innerText = toBanglaNumber(goal);
+      document.getElementById('target-goal-badge').innerText = toBanglaNumber(goal);
+      document.getElementById('target-bonus-label').innerText = toBanglaNumber(bonus);
+      document.getElementById('target-progress-bar').style.width = pct + '%';
+      document.getElementById('target-percent').innerText = `Progress: ${pct}%`;
+      document.getElementById('target-count-text').innerText = `${ver} / ${goal}`;
+      const claimBtn = document.getElementById('claim-target-btn');
+      if (ver >= goal) {
+        claimBtn.style.background = '#00b87c';
+        claimBtn.style.color = '#fff';
+      } else {
+        claimBtn.style.background = '#cbd5e1';
+        claimBtn.style.color = '#475569';
+      }
+
+      document.getElementById('leaderboard-top-card').innerHTML = `
+        <div style="font-size:42px; color:#fcc419; margin-bottom:6px;"><i class="fa-solid fa-crown"></i></div>
+        <div style="font-weight:700; font-size:17px;">${user.name}</div>
+        <div style="font-size:13px; color:#64748b; margin-top:4px;">Verified Referrals: <b>${user.totalRefer}</b> | Ref Income: <b>৳${Number(user.refIncome).toFixed(2)}</b></div>
+      `;
+      document.getElementById('leaderboard-list').innerHTML = `
+        <div class="history-item">
+          <div><b>#1 ${user.name}</b><br><small style="color:#64748b;">আপনার বর্তমান অবস্থান</small></div>
+          <span style="font-weight:700; color:#1c7ed6;">${user.totalRefer} Refer</span>
+        </div>
+      `;
+
+      const appGmails = Number(user.approvedGmails || 0);
+      document.getElementById('approved-gmail-count').innerText = appGmails;
+      const nowMs = Date.now();
+      const unlockStart = user.mathUnlockedAt ? Number(user.mathUnlockedAt) : null;
+      const isWithin10Days = !!(unlockStart && (nowMs - unlockStart) < MATH_UNLOCK_DURATION_MS);
+
+      if (appGmails >= 10 && !isWithin10Days) {
+        user.mathUnlockedAt = nowMs;
+        user.approvedGmails = Math.max(0, appGmails - 10);
+        localStorage.setItem('bd_earning_user_v5', JSON.stringify(user));
+        if (window.syncUserToRTDB) window.syncUserToRTDB(user);
+      }
+
+      const freshUnlockStart = user.mathUnlockedAt ? Number(user.mathUnlockedAt) : null;
+      const isMathUnlocked = !!(freshUnlockStart && (Date.now() - freshUnlockStart) < MATH_UNLOCK_DURATION_MS);
+
+      document.getElementById('math-lock-view').style.display = isMathUnlocked ? 'none' : 'block';
+      document.getElementById('math-play-view').style.display = isMathUnlocked ? 'block' : 'none';
+
+      if (isMathUnlocked) {
+        const todayKey = getTodayKey();
+        const doneToday = user.lastMathSolvedDate === todayKey;
+        const submitMathBtn = document.getElementById('submit-math-btn');
+        const badgeEl = document.getElementById('math-daily-quota-badge');
+        const msgEl = document.getElementById('math-daily-msg');
+        if (doneToday) {
+          submitMathBtn.disabled = true;
+          submitMathBtn.innerText = 'আজকের ১টি অংক সম্পন্ন হয়েছে';
+          badgeEl.innerText = '✅ আনলকড • আজকের বাকি ০/১টি';
+          msgEl.innerText = 'আজকের নির্ধারিত ১টি অংক শেষ হয়েছে। আগামীকাল আবার ১টি অংক করতে পারবেন।';
+        } else {
+          submitMathBtn.disabled = false;
+          submitMathBtn.innerText = 'উত্তর সাবমিট করুন';
+          badgeEl.innerText = '✅ আনলকড • আজকের বাকি ১/১টি';
+          msgEl.innerText = 'আনলক হওয়ার পর প্রতিদিন মাত্র ১টি অংক করতে পারবেন।';
+        }
+      }
+
+      const gHist = document.getElementById('gift-history-list');
+      if (user.giftHistory.length) {
+        gHist.innerHTML = user.giftHistory.map(g => `
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; padding:8px 0; border-bottom:1px solid #f1f5f9; color:#0f172a; font-weight:600;">
+            <span>${g.code}</span>
+            <span style="text-align:center; color:#0ca678;">+৳${g.amount}</span>
+            <span style="text-align:right; color:#2b8a3e;">${g.status}</span>
+          </div>
+        `).join('');
+      } else {
+        gHist.innerHTML = 'No codes redeemed yet.';
+      }
+
+      const msgsInner = document.getElementById('support-messages-inner');
+      if (msgsInner && user.supportMessages && user.supportMessages.length) {
+        msgsInner.innerHTML =
+          `<div class="msg msg-admin">আসসালামু আলাইকুম! BANGLADESH EARNING সাপোর্টে আপনাকে স্বাগতম। কীভাবে সাহায্য করতে পারি?</div>` +
+          user.supportMessages.map(m => `
+            <div class="msg ${m.sender === 'admin' ? 'msg-admin' : 'msg-user'}">
+              ${m.text ? `<div>${m.text}</div>` : ''}
+              ${m.photo ? `<img src="${m.photo}" alt="Photo">` : ''}
+              ${m.audio ? `<audio src="${m.audio}" controls></audio>` : ''}
+            </div>
+          `).join('');
+        const chatBox = document.getElementById('support-chat-box');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      }
+
+      document.getElementById('team-total-size').innerText = user.totalRefer;
+      document.getElementById('lvl1-count').innerText = user.totalRefer;
 
       renderTaskHistories(user, sys);
     };
@@ -3859,10 +4623,8 @@
         document.getElementById('auth-screen').classList.remove('active');
         document.getElementById('main-app').style.display = 'block';
         generateMath();
-        window.refreshUI();
-        openWelcomePopup();
+        refreshUI();
       } else {
-        closeWelcomePopup();
         document.getElementById('auth-screen').classList.add('active');
         document.getElementById('main-app').style.display = 'none';
       }
